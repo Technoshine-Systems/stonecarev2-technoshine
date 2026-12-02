@@ -8,18 +8,11 @@ type ReviewLoadState = "loading" | "ready" | "error" | "unconfigured";
 const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim() ?? "";
 const placeId = import.meta.env.VITE_GOOGLE_MAPS_PLACE_ID?.trim() ?? "";
 
-function normalizeReviewIndex(index: number, totalReviews: number) {
-  if (totalReviews === 0) return 0;
-  return ((index % totalReviews) + totalReviews) % totalReviews;
+function normalizeIndex(index: number, length: number) {
+  return length === 0 ? 0 : ((index % length) + length) % length;
 }
 
-function ReviewCard({
-  active,
-  review,
-}: {
-  active: boolean;
-  review: GoogleMapsReview;
-}) {
+function ReviewCard({ review, active }: { review: GoogleMapsReview; active: boolean }) {
   const rating = Math.min(5, Math.max(0, Math.round(Number(review.rating) || 0)));
   const author = review.authorAttribution?.displayName || "Google Maps user";
 
@@ -30,18 +23,16 @@ function ReviewCard({
       }`}
     >
       <div className="flex gap-1" aria-label={`${rating} out of 5 stars`}>
-        {Array.from({ length: rating }).map((_, starIndex) => (
-          <Star key={starIndex} className="h-4 w-4 fill-primary text-primary" />
+        {Array.from({ length: rating }).map((_, index) => (
+          <Star key={index} className="h-4 w-4 fill-primary text-primary" />
         ))}
       </div>
-
       <blockquote className="flex flex-1 flex-col items-center justify-center gap-4">
         <Quote className="h-7 w-7 fill-primary/20 text-primary/70" aria-hidden="true" />
         <p className="text-sm leading-relaxed text-white/80 sm:text-base">
           &ldquo;{review.text?.trim() || "This reviewer left a rating without written feedback."}&rdquo;
         </p>
       </blockquote>
-
       <div className="mt-1 flex flex-col items-center gap-1">
         {review.authorAttribution?.uri ? (
           <a
@@ -87,7 +78,6 @@ export function Reviews() {
 
   useEffect(() => {
     let isActive = true;
-
     if (!apiKey || !placeId) {
       setLoadState("unconfigured");
       return () => {
@@ -115,8 +105,7 @@ export function Reviews() {
   }, []);
 
   const syncSelectedIndex = useCallback(() => {
-    if (!emblaApi) return;
-    setSelectedIndex(emblaApi.selectedScrollSnap());
+    if (emblaApi) setSelectedIndex(emblaApi.selectedScrollSnap());
   }, [emblaApi]);
 
   useEffect(() => {
@@ -126,28 +115,14 @@ export function Reviews() {
 
   useEffect(() => {
     if (!emblaApi) return;
-
     syncSelectedIndex();
     emblaApi.on("select", syncSelectedIndex);
     emblaApi.on("reInit", syncSelectedIndex);
-
     return () => {
       emblaApi.off("select", syncSelectedIndex);
       emblaApi.off("reInit", syncSelectedIndex);
     };
   }, [emblaApi, syncSelectedIndex]);
-
-  const goPrevious = () => {
-    if (reviews.length === 0) return;
-    setSelectedIndex((current) => normalizeReviewIndex(current - 1, reviews.length));
-    emblaApi?.scrollPrev();
-  };
-
-  const goNext = () => {
-    if (reviews.length === 0) return;
-    setSelectedIndex((current) => normalizeReviewIndex(current + 1, reviews.length));
-    emblaApi?.scrollNext();
-  };
 
   const showReview = (index: number) => {
     setSelectedIndex(index);
@@ -163,21 +138,19 @@ export function Reviews() {
   return (
     <section id="reviews" className="relative overflow-hidden bg-foreground py-20">
       <div className="absolute inset-0 tech-pattern opacity-[0.04]" />
-
       {canSlide ? (
         <>
           <button
             type="button"
-            onClick={goPrevious}
+            onClick={() => emblaApi?.scrollPrev()}
             aria-label="Previous review"
             className="absolute left-3 top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white backdrop-blur transition-colors hover:border-primary hover:bg-primary md:flex sm:left-6 lg:left-10"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
-
           <button
             type="button"
-            onClick={goNext}
+            onClick={() => emblaApi?.scrollNext()}
             aria-label="Next review"
             className="absolute right-3 top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white backdrop-blur transition-colors hover:border-primary hover:bg-primary md:flex sm:right-6 lg:right-10"
           >
@@ -188,9 +161,7 @@ export function Reviews() {
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-14 max-w-2xl text-center" data-aos="fade-up">
-          <p className="mb-3 font-mono text-xs uppercase tracking-[0.24em] text-primary">
-            Google Maps
-          </p>
+          <p className="mb-3 font-mono text-xs uppercase tracking-[0.24em] text-primary">Google Maps</p>
           <h3 className="font-display text-3xl uppercase text-white md:text-5xl">Reviews</h3>
           {typeof rating === "number" ? (
             <p className="mt-4 text-sm text-white/65">
@@ -206,7 +177,7 @@ export function Reviews() {
           </p>
         ) : null}
 
-        {(loadState === "error" || loadState === "unconfigured" || (loadState === "ready" && reviews.length === 0)) ? (
+        {loadState === "error" || loadState === "unconfigured" || (loadState === "ready" && reviews.length === 0) ? (
           <div
             role="status"
             className="mx-auto flex min-h-64 max-w-2xl flex-col items-center justify-center rounded-lg border border-dashed border-white/20 bg-white/[0.03] px-6 py-10 text-center"
@@ -247,57 +218,20 @@ export function Reviews() {
                 ))}
               </div>
             </div>
-
             {canSlide ? (
-              <>
-                <div className="mt-10 hidden justify-center gap-2 md:flex">
-                  {reviews.map((review, index) => (
-                    <button
-                      key={review.authorAttribution?.uri ?? `review-dot-${index}`}
-                      type="button"
-                      aria-label={`Show review ${index + 1}`}
-                      onClick={() => showReview(index)}
-                      className={`h-2 w-2 rounded-full transition-colors ${
-                        index === selectedIndex ? "bg-primary" : "bg-white/30 hover:bg-white/50"
-                      }`}
-                    />
-                  ))}
-                </div>
-
-                <div className="mt-8 flex items-center justify-center gap-4 md:hidden">
+              <div className="mt-8 flex justify-center gap-2">
+                {reviews.map((review, index) => (
                   <button
+                    key={review.authorAttribution?.uri ?? `review-dot-${index}`}
                     type="button"
-                    onClick={goPrevious}
-                    aria-label="Previous review"
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white transition-colors hover:border-primary hover:bg-primary"
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                  </button>
-
-                  <div className="flex gap-2">
-                    {reviews.map((review, index) => (
-                      <button
-                        key={review.authorAttribution?.uri ?? `mobile-review-dot-${index}`}
-                        type="button"
-                        aria-label={`Show review ${index + 1}`}
-                        onClick={() => showReview(index)}
-                        className={`h-2 w-2 rounded-full transition-colors ${
-                          index === selectedIndex ? "bg-primary" : "bg-white/30 hover:bg-white/50"
-                        }`}
-                      />
-                    ))}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={goNext}
-                    aria-label="Next review"
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white transition-colors hover:border-primary hover:bg-primary"
-                  >
-                    <ChevronRight className="h-4 w-4" />
-                  </button>
-                </div>
-              </>
+                    aria-label={`Show review ${index + 1}`}
+                    onClick={() => showReview(index)}
+                    className={`h-2 w-2 rounded-full transition-colors ${
+                      index === selectedIndex ? "bg-primary" : "bg-white/30 hover:bg-white/50"
+                    }`}
+                  />
+                ))}
+              </div>
             ) : null}
           </>
         ) : null}
