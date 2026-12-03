@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown, Facebook, Instagram } from "lucide-react";
+import { FaTiktok } from "react-icons/fa";
 import { Link } from "wouter";
 import {
   defaultHomepageHeroBackground,
@@ -115,6 +116,40 @@ export function Hero() {
             Request Quote
           </Link>
         </motion.div>
+
+        <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.2em] text-white/85">
+          Follow Our Work
+        </p>
+
+        <div className="mt-2 flex gap-3">
+          <a
+            href="https://www.facebook.com/profile.php?id=61568188433022"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Technoshine Facebook"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/35 bg-black/20 text-white backdrop-blur transition-colors hover:border-primary hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <Facebook className="h-5 w-5" aria-hidden="true" />
+          </a>
+          <a
+            href="https://www.tiktok.com/@technoshine.ph"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Technoshine TikTok"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/35 bg-black/20 text-white backdrop-blur transition-colors hover:border-primary hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <FaTiktok className="h-5 w-5" aria-hidden="true" />
+          </a>
+          <a
+            href="https://www.instagram.com/technoshine_ph/"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Technoshine Instagram"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/35 bg-black/20 text-white backdrop-blur transition-colors hover:border-primary hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <Instagram className="h-5 w-5" aria-hidden="true" />
+          </a>
+        </div>
       </div>
 
       <motion.button

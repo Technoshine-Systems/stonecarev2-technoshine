@@ -2,7 +2,16 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { motion } from "framer-motion";
-import { ExternalLink, Send, MapPin, Phone, Mail } from "lucide-react";
+import {
+  ExternalLink,
+  Send,
+  MapPin,
+  Mail,
+  Share2,
+  Facebook,
+  Instagram,
+} from "lucide-react";
+import { FaTiktok } from "react-icons/fa";
 import { useState } from "react";
 import { transactionToast } from "@/lib/transaction-toast";
 import { apiUrl } from "@/lib/api-url";
@@ -38,6 +47,28 @@ const officeMapQuery = encodeURIComponent(officeAddress);
 const officeMapEmbedSrc = `https://www.google.com/maps?q=${officeMapQuery}&output=embed`;
 const officeMapHref = `https://www.google.com/maps/search/?api=1&query=${officeMapQuery}`;
 
+const socialLinks = [
+  {
+    label: "Facebook",
+    href: "https://www.facebook.com/profile.php?id=61568188433022",
+    Icon: Facebook,
+    backgroundClass: "bg-[#1877F2]",
+  },
+  {
+    label: "TikTok",
+    href: "https://www.tiktok.com/@technoshine.ph",
+    Icon: FaTiktok,
+    backgroundClass: "bg-black",
+  },
+  {
+    label: "Instagram",
+    href: "https://www.instagram.com/technoshine_ph/",
+    Icon: Instagram,
+    backgroundClass:
+      "bg-[linear-gradient(45deg,#feda75_0%,#fa7e1e_25%,#d62976_50%,#962fbf_75%,#4f5bd5_100%)]",
+  },
+];
+
 function LocationCard() {
   return (
     <div className="home-accent-card bg-card border border-border p-6 hover:border-primary hover:shadow-[0_0_15px_rgba(255,107,0,0.1)] transition-all">
@@ -70,6 +101,31 @@ function LocationCard() {
         Open in Google Maps
         <ExternalLink className="h-4 w-4" />
       </a>
+    </div>
+  );
+}
+
+function SocialLinksCard() {
+  return (
+    <div className="home-accent-card border border-border bg-card p-6 transition-all hover:border-primary hover:shadow-[0_0_15px_rgba(255,107,0,0.1)]">
+      <div className="mb-4 flex items-center gap-4 text-primary">
+        <Share2 className="h-6 w-6" />
+        <h4 className="font-display text-lg text-foreground">Follow Us</h4>
+      </div>
+      <div className="flex gap-3">
+        {socialLinks.map(({ label, href, Icon, backgroundClass }) => (
+          <a
+            key={label}
+            href={href}
+            target="_blank"
+            rel="noreferrer"
+            className={`inline-flex min-h-10 items-center justify-center gap-2 px-3 text-sm font-medium text-white transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${backgroundClass}`}
+          >
+            <Icon className="h-4 w-4" aria-hidden="true" />
+            {label}
+          </a>
+        ))}
+      </div>
     </div>
   );
 }
@@ -179,16 +235,7 @@ export function Contact() {
               </p>
             </div>
 
-            <div className="home-accent-card bg-card border border-border p-6 hover:border-primary hover:shadow-[0_0_15px_rgba(255,107,0,0.1)] transition-all">
-              <div className="flex items-center gap-4 text-primary mb-4">
-                <Phone className="w-6 h-6" />
-                <h4 className="font-display text-lg text-foreground">Call Us</h4>
-              </div>
-              <p className="text-muted-foreground font-mono text-sm">
-                0917 824 1220<br />
-                Mon - Sat, 9am - 6pm
-              </p>
-            </div>
+            <SocialLinksCard />
           </div>
 
           {/* Contact Form */}
@@ -304,16 +351,7 @@ export function Contact() {
             </p>
           </div>
 
-          <div className="home-accent-card bg-card border border-border p-6 hover:border-primary hover:shadow-[0_0_15px_rgba(255,107,0,0.1)] transition-all">
-            <div className="flex items-center gap-4 text-primary mb-4">
-              <Phone className="w-6 h-6" />
-              <h4 className="font-display text-lg text-foreground">Call Us</h4>
-            </div>
-            <p className="text-muted-foreground font-mono text-sm">
-              0917 824 1220<br />
-              Mon - Sat, 9am - 6pm
-            </p>
-          </div>
+          <SocialLinksCard />
         </div>
         </div>
       </div>
