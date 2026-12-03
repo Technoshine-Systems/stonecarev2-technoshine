@@ -856,12 +856,12 @@ h2, h3, h4, h5, h6 {
       ),
       repeating-linear-gradient(
         90deg,
-        rgb(8 8 8 / 0.045) 0 1px,
+        rgb(255 255 255 / 0.045) 0 1px,
         transparent 1px 180px
       ),
       repeating-linear-gradient(
         145deg,
-        rgb(8 8 8 / 0.04) 0 1px,
+        rgb(255 255 255 / 0.04) 0 1px,
         transparent 1px 122px
       );
   }
@@ -875,12 +875,12 @@ h2, h3, h4, h5, h6 {
     width: 34rem;
     height: 18rem;
     pointer-events: none;
-    border: 1px solid rgb(8 8 8 / 0.08);
+    border: 1px solid rgb(255 255 255 / 0.08);
     background:
-      linear-gradient(135deg, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.18)),
+      linear-gradient(135deg, rgb(255 255 255 / 0.04), rgb(255 255 255 / 0.01)),
       repeating-linear-gradient(
         135deg,
-        rgb(8 8 8 / 0.045) 0 1px,
+        rgb(255 255 255 / 0.045) 0 1px,
         transparent 1px 34px
       );
     opacity: 0.52;
@@ -897,20 +897,6 @@ h2, h3, h4, h5, h6 {
       transform: none;
     }
 
-    .site-footer h3 {
-      font-size: 1.65rem;
-      line-height: 1.08;
-    }
-
-    .site-footer h3 + p {
-      margin-top: 0.6rem;
-      line-height: 1.45;
-    }
-
-    .site-footer h3 + p + div {
-      margin-top: 0.75rem;
-    }
-
     .site-footer-columns {
       gap: 1.25rem;
     }
@@ -921,8 +907,8 @@ h2, h3, h4, h5, h6 {
 
     .site-footer-columns p,
     .site-footer-columns a {
-      font-size: 0.82rem;
-      line-height: 1.4;
+      font-size: 0.95rem;
+      line-height: 1.45;
     }
 
     .site-footer-columns ul {
@@ -936,7 +922,13 @@ h2, h3, h4, h5, h6 {
 
     .site-footer-bottom p,
     .site-footer-bottom a {
-      font-size: 0.72rem;
+      font-size: 0.82rem;
+    }
+  }
+
+  @media (min-width: 1024px) and (max-height: 800px) {
+    .site-footer-columns > div:first-child {
+      margin-right: 1.25rem;
     }
   }
 
@@ -955,7 +947,7 @@ h2, h3, h4, h5, h6 {
         ),
         repeating-linear-gradient(
           145deg,
-          rgb(8 8 8 / 0.038) 0 1px,
+          rgb(255 255 255 / 0.038) 0 1px,
           transparent 1px 96px
       );
     }

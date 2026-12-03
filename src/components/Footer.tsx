@@ -30,13 +30,6 @@ const services = [
   },
 ];
 
-const serviceChips = [
-  { label: "Marble", href: "/services/marble-polishing" },
-  { label: "Granite", href: "/services/granite-care" },
-  { label: "Terrazzo", href: "/services/terrazzo-polishing" },
-  { label: "Tiles", href: "/services/tiles" },
-];
-
 const quickLinks = [
   { label: "Home", href: "/" },
   { label: "Services", href: "/services" },
@@ -80,37 +73,7 @@ export function Footer() {
       <div className="site-footer-content relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* DESKTOP VIEW */}
         <div className="hidden md:block">
-          <div
-            className="grid items-end gap-8 border-b border-foreground/10 pb-10 lg:grid-cols-[1.1fr_0.9fr]"
-            data-aos="fade-up"
-          >
-            <div>
-              <p className="mb-4 font-mono text-xs uppercase tracking-[0.24em] text-primary">
-                Technoshine Stone Care
-              </p>
-              <h3 className="max-w-3xl text-3xl leading-tight text-foreground lg:text-5xl">
-              Preserve premium spaces with professional Technoshine stone care.
-              </h3>
-            </div>
-            <div className="lg:text-right">
-              <p className="ml-auto max-w-xl text-base leading-relaxed text-foreground/75">
-                Tile, marble, granite, and terrazzo cleaning and restoration for hotels, commercial properties, and homes.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3 lg:justify-end">
-                {serviceChips.map((chip) => (
-                  <Link
-                    key={chip.label}
-                    href={chip.href}
-                    className="border border-foreground/15 px-4 py-2 font-display text-xs uppercase tracking-wider text-foreground transition-colors hover:border-primary hover:text-primary"
-                  >
-                    {chip.label}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="site-footer-columns mt-12 grid gap-8 border-b border-foreground/10 pb-10 lg:grid-cols-[1.25fr_1.15fr_0.75fr_0.7fr_0.9fr]">
+          <div className="site-footer-columns grid gap-8 border-b border-foreground/10 pb-10 lg:grid-cols-[1.25fr_1.15fr_0.75fr_0.7fr_0.9fr]">
             <div data-aos="fade-up" data-aos-delay="80">
               <Link href="/" className="mb-4 inline-flex items-center">
                 <img
