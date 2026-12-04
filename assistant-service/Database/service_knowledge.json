@@ -1,0 +1,66 @@
+[
+  {
+    "id": "service_catalog",
+    "category": "services",
+    "title": "Stonecare Services",
+    "keywords": "services service work provide offer offering stonecare restoration cleaning polishing repair sealing protection floors counters countertops hotels homes commercial residential",
+    "answer": "Technoshine provides stonecare services including marble polishing, granite care, terrazzo polishing, tile cleaning, crack and chip repair, stone restoration, and sealing and protection. Tell me the surface and issue you need help with, or choose Talk to our team for a project assessment.",
+    "link": "https://www.technoshineph.com/services"
+  },
+  {
+    "id": "service-marble-polishing",
+    "category": "services",
+    "title": "Marble Polishing Service",
+    "keywords": "marble polishing polish polished dull scratched scratches honing diamond floor shine gloss mirror finish restore restoration service lobby",
+    "answer": "Marble polishing uses diamond-grade polishing to revive dull or scratched marble. The listed scope includes deep cleaning and surface preparation, diamond honing for scratches and dullness, final polish and gloss recovery, and optional sealing for longer protection.",
+    "link": "https://www.technoshineph.com/services/marble-polishing"
+  },
+  {
+    "id": "service-granite-care",
+    "category": "services",
+    "title": "Granite Care Service",
+    "keywords": "granite care cleaning clean refinishing refinish protection protect floors counters countertops walls feature areas polish enhancement spot correction joints edges detailing commercial maintenance",
+    "answer": "Granite care covers professional cleaning, refinishing, and protection for granite floors, counters, walls, and feature areas. The listed scope includes granite surface cleaning, polish enhancement and spot correction, joint and edge detailing, and commercial maintenance planning.",
+    "link": "https://www.technoshineph.com/services/granite-care"
+  },
+  {
+    "id": "service-terrazzo-polishing",
+    "category": "services",
+    "title": "Terrazzo Polishing Service",
+    "keywords": "terrazzo polishing polish restore restoration shine recovery deep cleaning mechanical honing residential retail hotel commercial floors",
+    "answer": "Terrazzo polishing restores and recovers shine on terrazzo surfaces in residential, retail, hotel, and commercial spaces. The listed scope includes terrazzo deep cleaning, mechanical honing and polishing, surface protection treatment, and routine care recommendations.",
+    "link": "https://www.technoshineph.com/services/terrazzo-polishing"
+  },
+  {
+    "id": "service-tile-cleaning",
+    "category": "services",
+    "title": "Tile Cleaning Service",
+    "keywords": "tile tiles cleaning clean ceramic porcelain yellowing grime dirt organic stain treatment grout line detailing rinse dry care recommendation",
+    "answer": "Tile cleaning provides professional cleaning and stain treatment for ceramic, porcelain, and other tile surfaces. The listed scope includes a tile surface inspection and cleaning plan, yellowing, grime, and organic stain treatment, grout-line detailing where applicable, and rinse, dry, and care recommendations after service.",
+    "link": "https://www.technoshineph.com/services/tiles"
+  },
+  {
+    "id": "service-crack-chip-repair",
+    "category": "services",
+    "title": "Crack and Chip Repair Service",
+    "keywords": "crack cracks chip chips fracture fractures repair fix stone epoxy color matched filling fill sanding finishing polish damaged edge",
+    "answer": "Crack and chip repair covers assessment and stone matching, color-matched epoxy filling, flush sanding and finishing, and detail polishing around repaired areas.",
+    "link": "https://www.technoshineph.com/services/crack-chip-repair"
+  },
+  {
+    "id": "service-stone-restoration",
+    "category": "services",
+    "title": "Stone Restoration Service",
+    "keywords": "stone restoration restore natural marble granite travertine limestone terrazzo surfaces surface cleaning stain stained treatment grinding honing leveling gloss matte finish maintenance",
+    "answer": "Stone restoration is a full-cycle service for marble, granite, travertine, limestone, terrazzo, and other natural stone surfaces. The listed scope includes surface cleaning and stain treatment, grinding, honing and leveling, gloss or matte finish restoration, and maintenance recommendations after turnover.",
+    "link": "https://www.technoshineph.com/services/stone-restoration"
+  },
+  {
+    "id": "service-sealing-protection",
+    "category": "services",
+    "title": "Natural Stone Sealing and Protection Service",
+    "keywords": "natural stone sealing seal sealed sealer protection protect staining stains etching moisture ingress porosity inspection penetrating application buffing residue removal daily care",
+    "answer": "Stone sealing and protection uses penetrating sealers intended to guard against staining, etching, and moisture ingress. The listed scope includes stone porosity inspection, penetrating sealer application, buffing and residue removal, and guidance for daily care.",
+    "link": "https://www.technoshineph.com/services/sealing-protection"
+  }
+]

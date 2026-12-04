@@ -1,6 +1,5 @@
 import { Link } from "wouter";
 import { Footer } from "@/components/Footer";
-import { BackToTop } from "@/components/BackToTop";
 
 type LegalSection = {
   heading: string;
@@ -74,7 +73,6 @@ function LegalPage({
         </section>
       </main>
       <Footer />
-      <BackToTop />
     </div>
   );
 }
