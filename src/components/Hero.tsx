@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown, Facebook, Instagram } from "lucide-react";
+import { FaTiktok } from "react-icons/fa";
 import { Link } from "wouter";
 import {
   defaultHomepageHeroBackground,
@@ -10,6 +11,24 @@ import {
 
 const heroServices =
   "Marble Restoration | Granite Care | Terrazzo Polishing | Tiles Cleaning | Floor Maintenance";
+
+const socialLinks = [
+  {
+    label: "Technoshine Facebook",
+    href: "https://www.facebook.com/profile.php?id=61568188433022",
+    Icon: Facebook,
+  },
+  {
+    label: "Technoshine TikTok",
+    href: "https://www.tiktok.com/@technoshine.ph",
+    Icon: FaTiktok,
+  },
+  {
+    label: "Technoshine Instagram",
+    href: "https://www.instagram.com/technoshine_ph/",
+    Icon: Instagram,
+  },
+];
 
 function heroAssetPath(path: string) {
   if (!path) return "";
@@ -114,6 +133,37 @@ export function Hero() {
           >
             Request Quote
           </Link>
+        </motion.div>
+
+        <motion.p
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.95 }}
+          className="mt-4 font-display text-base font-semibold tracking-wide text-white/90 sm:text-lg"
+        >
+          Follow our work
+        </motion.p>
+
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 1 }}
+          className="mt-2 flex items-center gap-2"
+          role="group"
+          aria-label="Follow Technoshine"
+        >
+          {socialLinks.map(({ label, href, Icon }) => (
+            <a
+              key={label}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={label}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-black/20 text-white transition-colors hover:border-primary hover:bg-primary"
+            >
+              <Icon className="h-4 w-4" aria-hidden="true" />
+            </a>
+          ))}
         </motion.div>
       </div>
 
