@@ -83,7 +83,7 @@ export function PrivacyPolicy() {
       eyebrow="Privacy"
       title="PRIVACY POLICY"
       intro="This Privacy Policy explains how Technoshine handles information submitted through this website."
-      lastUpdated="July 2026"
+      lastUpdated="December 2026"
       showAuthor={false}
       sections={[
         {
@@ -95,19 +95,19 @@ export function PrivacyPolicy() {
         {
           heading: "INFORMATION WE COLLECT",
           body: [
-            "When you use our contact or quote request form, we collect the information you provide: your name, email address, company or property name (optional), and the details of your enquiry. We do not collect data through advertising or analytics trackers.",
+            "When you use our contact or quote request form, we collect the information you provide, such as your name, email address, phone number, and enquiry details. If you use the AI chat, we also process the messages you send and any contact or project details you provide through its inquiry form. The AI chat is provided through Botpress, which processes this information and basic browser, device, and timezone details to operate the assistant. We do not collect data through advertising trackers.",
           ],
         },
         {
           heading: "HOW WE USE YOUR INFORMATION",
           body: [
-            "We use the information you submit only to respond to your enquiry, prepare quotations or site assessments, and communicate with you about requested services. We do not sell, rent, or share your personal information with third parties for marketing purposes.",
+            "We use the information you submit to respond to your enquiry, prepare quotations or site assessments, and communicate with you about requested services. Botpress processes AI chat messages on our behalf to provide the assistant and route inquiries. We do not sell or share your personal information with third parties for marketing purposes.",
           ],
         },
         {
           heading: "DATA RETENTION",
           body: [
-            "Enquiry details are kept only as long as needed to handle your request and for reasonable business records, after which they are deleted.",
+            "Enquiry details are kept only as long as needed to handle your request and for reasonable business records, after which they are deleted. AI chat messages and inquiry details may also be retained by Botpress according to the retention settings of our Botpress account.",
           ],
         },
         {

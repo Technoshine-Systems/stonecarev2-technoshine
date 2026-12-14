@@ -11,6 +11,12 @@ import {
   ThumbsUp,
   X,
 } from "lucide-react";
+import {
+  connectToBotpress,
+  type BotpressClient,
+  type BotpressConversation,
+  type BotpressMessage,
+} from "@/lib/botpress-edge";
 
 type Suggestion = {
   label: string;
@@ -24,6 +30,7 @@ type ChatMessage = {
   link?: string | null;
   answered?: boolean;
   rating?: number;
+  botpressMessageId?: string;
 };
 
 type InquiryValues = {
@@ -35,27 +42,6 @@ type InquiryValues = {
   consent: boolean;
 };
 
-type ApiReply = {
-  error?: string;
-  reply?: string;
-  suggestions?: Suggestion[];
-  actions?: string[];
-  answered?: boolean;
-  link?: string | null;
-};
-
-type InquiryReply = {
-  ok?: boolean;
-  message?: string;
-  error?: string;
-  errors?: Record<string, string>;
-};
-
-const ASSISTANT_API_URL = (
-  import.meta.env.VITE_ASSISTANT_API_URL?.trim() ||
-  (import.meta.env.DEV ? "/assistant-api" : "")
-).replace(/\/+$/, "");
-
 const emptyInquiry: InquiryValues = {
   name: "",
   email: "",
@@ -65,26 +51,25 @@ const emptyInquiry: InquiryValues = {
   consent: false,
 };
 
-function getSessionId() {
-  try {
-    const saved = window.localStorage.getItem("technoshine-assistant-session");
-    if (saved) return saved;
-  } catch {
-    // Continue with a temporary session if browser storage is unavailable.
+function getMessageText(message: BotpressMessage) {
+  if (!message.payload || typeof message.payload !== "object") return null;
+  const payload = message.payload as { text?: unknown; content?: unknown };
+  if (message.type === "text" && typeof payload.text === "string") {
+    return payload.text;
   }
-
-  const sessionId =
-    typeof window.crypto?.randomUUID === "function"
-      ? window.crypto.randomUUID()
-      : `chat-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-
-  try {
-    window.localStorage.setItem("technoshine-assistant-session", sessionId);
-  } catch {
-    // The session remains usable until this page is closed.
+  if (message.type === "markdown" && typeof payload.content === "string") {
+    return payload.content;
   }
+  return null;
+}
 
-  return sessionId;
+function getInquiryAction(text: string) {
+  const match = text.match(/^\s*\[\[TECHNOSHINE_(INQUIRY|QUOTE)\]\]\s*/i);
+  if (!match) return { text, inquiryType: null };
+  return {
+    text: text.slice(match[0].length),
+    inquiryType: match[1].toUpperCase() === "QUOTE" ? "quote" : "inquiry",
+  } as const;
 }
 
 function safeLink(link: string) {
@@ -119,11 +104,24 @@ export function AIWidget() {
   const [inquiryErrors, setInquiryErrors] = useState<Record<string, string>>({});
   const messagesRef = useRef<HTMLDivElement>(null);
   const nextMessageId = useRef(0);
-  const sessionId = useRef("");
+  const botpressClient = useRef<BotpressClient | null>(null);
+  const conversation = useRef<BotpressConversation | null>(null);
+  const remoteMessageIds = useRef(new Set<string>());
+  const pendingOutgoingMessages = useRef<Array<{ text: string }>>([]);
+  const unsubscribe = useRef<Array<() => void>>([]);
+  const responseTimeout = useRef<number | null>(null);
 
-  useEffect(() => {
-    sessionId.current = getSessionId();
-  }, []);
+  useEffect(
+    () => () => {
+      unsubscribe.current.forEach((removeListener) => removeListener());
+      conversation.current?.close();
+      botpressClient.current?.dispose();
+      if (responseTimeout.current !== null) {
+        window.clearTimeout(responseTimeout.current);
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     if (messagesRef.current) {
@@ -136,32 +134,113 @@ export function AIWidget() {
     text: string,
     link?: string | null,
     answered?: boolean,
+    botpressMessageId?: string,
   ) => {
     setMessages((current) => [
       ...current,
-      { id: nextMessageId.current++, role, text, link, answered },
+      {
+        id: nextMessageId.current++,
+        role,
+        text,
+        link,
+        answered,
+        botpressMessageId,
+      },
     ]);
   };
 
-  const request = async <T,>(path: string, body?: object): Promise<T> => {
-    const response = await fetch(`${ASSISTANT_API_URL}/api${path}`, {
-      method: body ? "POST" : "GET",
-      headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body
-        ? JSON.stringify({ ...body, session_id: sessionId.current })
-        : undefined,
-    });
+  const clearResponseTimeout = () => {
+    if (responseTimeout.current === null) return;
+    window.clearTimeout(responseTimeout.current);
+    responseTimeout.current = null;
+  };
 
-    let result: T & { error?: string };
+  const startResponseTimeout = (
+    timeoutMessage: string,
+    pendingMessage: { text: string },
+  ) => {
+    clearResponseTimeout();
+    responseTimeout.current = window.setTimeout(() => {
+      responseTimeout.current = null;
+      const pendingIndex = pendingOutgoingMessages.current.indexOf(pendingMessage);
+      if (pendingIndex >= 0) {
+        pendingOutgoingMessages.current.splice(pendingIndex, 1);
+      }
+      setIsSending(false);
+      setError(timeoutMessage);
+    }, 30000);
+  };
+
+  const sendToBotpress = (
+    text: string,
+    visibleText: string,
+    timeoutMessage: string,
+  ) => {
+    if (!conversation.current) {
+      throw new Error("The Botpress connection is not ready.");
+    }
+
+    const pendingMessage = { text };
+    pendingOutgoingMessages.current.push(pendingMessage);
     try {
-      result = (await response.json()) as T & { error?: string };
-    } catch {
-      throw new Error("The assistant service returned an invalid response.");
+      const messageId = conversation.current.sendText(text);
+      remoteMessageIds.current.add(messageId);
+      addMessage("user", visibleText, undefined, undefined, messageId);
+      startResponseTimeout(timeoutMessage, pendingMessage);
+    } catch (sendError) {
+      const pendingIndex = pendingOutgoingMessages.current.indexOf(pendingMessage);
+      if (pendingIndex >= 0) {
+        pendingOutgoingMessages.current.splice(pendingIndex, 1);
+      }
+      throw sendError;
     }
-    if (!response.ok && !(path === "/inquiry" && response.status === 422)) {
-      throw new Error(result.error || "The assistant service returned an error.");
+  };
+
+  const handleBotpressMessage = (message: BotpressMessage) => {
+    const text = getMessageText(message);
+    if (message.direction === "incoming" && text) {
+      const pendingIndex = pendingOutgoingMessages.current.findIndex(
+        (pending) => pending.text === text,
+      );
+      if (pendingIndex >= 0) {
+        pendingOutgoingMessages.current.splice(pendingIndex, 1);
+        remoteMessageIds.current.add(message.id);
+        return;
+      }
     }
-    return result;
+    if (remoteMessageIds.current.has(message.id)) return;
+    remoteMessageIds.current.add(message.id);
+
+    if (!text) {
+      setError(`Botpress returned an unsupported message type: ${message.type}.`);
+      if (message.direction === "outgoing") {
+        setIsSending(false);
+        clearResponseTimeout();
+        pendingOutgoingMessages.current = [];
+      }
+      return;
+    }
+
+    if (message.direction === "incoming") {
+      addMessage("user", text, undefined, undefined, message.id);
+      return;
+    }
+
+    pendingOutgoingMessages.current = [];
+    const action = getInquiryAction(text);
+    if (!action.text.trim() && !action.inquiryType) {
+      setError("Botpress returned an empty response.");
+      setIsSending(false);
+      clearResponseTimeout();
+      return;
+    }
+
+    if (action.inquiryType) setInquiryType(action.inquiryType);
+    if (action.text.trim()) {
+      addMessage("assistant", action.text, undefined, true, message.id);
+    }
+    setIsSending(false);
+    clearResponseTimeout();
   };
 
   const openWidget = async () => {
@@ -171,22 +250,54 @@ export function AIWidget() {
     setHasStarted(true);
     setIsLoading(true);
     setError("");
-    void request<{ ok: boolean }>("/event", { name: "chat_opened" }).catch(
-      (requestError: unknown) => {
-        console.error("Could not record assistant open event.", requestError);
-      },
-    );
 
     try {
-      const config = await request<ApiReply>("/config");
-      if (config.reply) addMessage("assistant", config.reply);
-      setSuggestions(config.suggestions ?? []);
+      const connection = await connectToBotpress();
+      botpressClient.current = connection.client;
+      conversation.current = connection.conversation;
+      unsubscribe.current = [
+        connection.conversation.on("message", handleBotpressMessage),
+        connection.conversation.on("typing", ({ value }) => {
+          if (value) setIsSending(true);
+        }),
+        connection.conversation.on("error", (connectionError) => {
+          clearResponseTimeout();
+          setError(
+            connectionError instanceof Error
+              ? connectionError.message
+              : "The Botpress connection returned an error.",
+          );
+          setIsLoading(false);
+          setIsSending(false);
+        }),
+      ];
+
+      connection.conversation.messages().forEach(handleBotpressMessage);
+      await connection.conversation.whenReady();
+      if (
+        connection.conversation.messages().length === 0 &&
+        connection.config.welcomeMessage
+      ) {
+        addMessage("assistant", connection.config.welcomeMessage);
+      }
+      setSuggestions(
+        (connection.config.starters ?? []).flatMap((starter) => {
+          const text = typeof starter === "string" ? starter : starter.title;
+          return text ? [{ label: text, text }] : [];
+        }),
+      );
     } catch (requestError) {
       setError(
         requestError instanceof Error
           ? requestError.message
-          : "Could not connect to the assistant service.",
+          : "Could not connect to Botpress.",
       );
+      unsubscribe.current.forEach((removeListener) => removeListener());
+      unsubscribe.current = [];
+      conversation.current?.close();
+      conversation.current = null;
+      botpressClient.current?.dispose();
+      botpressClient.current = null;
       setHasStarted(false);
     } finally {
       setIsLoading(false);
@@ -202,34 +313,19 @@ export function AIWidget() {
     setInquiryType(null);
     setInquiryErrors({});
     setError("");
-    addMessage("user", message);
     setIsSending(true);
 
     try {
-      const reply = await request<ApiReply>("/chat", {
-        message,
-        page: window.location.pathname,
-      });
-
-      if (!reply.reply) {
-        throw new Error("The assistant returned an empty response.");
-      }
-
-      addMessage("assistant", reply.reply, reply.link, reply.answered);
-      if (reply.actions?.length) {
-        setInquiryType(
-          reply.actions.includes("open_inquiry_quote") ? "quote" : "inquiry",
-        );
-      }
-      if (reply.suggestions?.length) setSuggestions(reply.suggestions);
+      sendToBotpress(message, message, "Botpress did not respond. Please try again.");
     } catch (requestError) {
       setError(
         requestError instanceof Error
           ? requestError.message
           : "Could not send your message. Please try again.",
       );
-    } finally {
       setIsSending(false);
+    } finally {
+      setMessageText("");
     }
   };
 
@@ -237,35 +333,49 @@ export function AIWidget() {
     event.preventDefault();
     setInquiryErrors({});
     setError("");
-    setIsSending(true);
+
+    const errors: Record<string, string> = {};
+    if (inquiry.name.trim().length < 2) {
+      errors.name = "Please enter your name.";
+    }
+    if (inquiry.phone.trim() && inquiry.phone.replace(/\D/g, "").length < 7) {
+      errors.phone = "Please enter a valid phone number.";
+    }
+    if (!inquiry.email.trim() && !inquiry.phone.trim()) {
+      errors.contact = "Please provide an email address or phone number.";
+    }
+    if (inquiry.details.trim().length < 10) {
+      errors.details = "Please provide at least 10 characters of project details.";
+    }
+    if (!inquiry.consent) {
+      errors.consent = "Please agree to the privacy notice before submitting.";
+    }
+    if (Object.keys(errors).length > 0) {
+      setInquiryErrors(errors);
+      return;
+    }
+
+    const isQuote = inquiryType === "quote";
+    const request = `TECHNOSHINE_INQUIRY:${JSON.stringify({
+      ...inquiry,
+      is_quote: isQuote,
+    })}`;
 
     try {
-      const result = await request<InquiryReply>("/inquiry", {
-        ...inquiry,
-        is_quote: inquiryType === "quote",
-        website: "",
-      });
-
-      if (!result.ok) {
-        setInquiryErrors(result.errors ?? {});
-        setError(result.error || "Please check the inquiry details and try again.");
-        return;
-      }
-
+      sendToBotpress(
+        request,
+        isQuote ? "Quotation request details sent." : "Inquiry details sent.",
+        "Botpress did not respond to the inquiry. Please contact us directly.",
+      );
       setInquiryType(null);
       setInquiry(emptyInquiry);
-      addMessage(
-        "assistant",
-        result.message || "Thank you. Your request has been recorded.",
-      );
+      setIsSending(true);
     } catch (requestError) {
       setError(
         requestError instanceof Error
           ? requestError.message
           : "Could not submit your request. Please try again.",
       );
-    } finally {
-      setIsSending(false);
     }
   };
 
@@ -281,7 +391,11 @@ export function AIWidget() {
     setFeedbackMessageId(messageId);
     setError("");
     try {
-      await request<{ ok: boolean }>("/feedback", { rating });
+      const message = messages.find((item) => item.id === messageId);
+      if (!message?.botpressMessageId || !conversation.current) {
+        throw new Error("This answer is no longer available for feedback.");
+      }
+      conversation.current.sendFeedback(message.botpressMessageId, rating ? 1 : -1);
       setMessages((current) =>
         current.map((message) =>
           message.id === messageId ? { ...message, rating } : message,
@@ -432,6 +546,7 @@ export function AIWidget() {
                     Name *
                     <input
                       required
+                      minLength={2}
                       maxLength={100}
                       autoComplete="name"
                       value={inquiry.name}
@@ -500,6 +615,7 @@ export function AIWidget() {
                   <label className="flex items-start gap-2 text-xs text-muted-foreground">
                     <input
                       type="checkbox"
+                      required
                       checked={inquiry.consent}
                       onChange={(event) => updateInquiry("consent", event.target.checked)}
                       className="mt-0.5"
@@ -508,7 +624,7 @@ export function AIWidget() {
                       I agree that Technoshine may use these details to respond to my
                       request.{" "}
                       <a
-                        href={`${ASSISTANT_API_URL}/web/privacy.html`}
+                        href="/privacy-policy"
                         target="_blank"
                         rel="noreferrer"
                         className="underline"
@@ -522,9 +638,6 @@ export function AIWidget() {
                       )}
                     </span>
                   </label>
-                  {inquiryErrors.spam && (
-                    <p className="text-xs text-destructive">{inquiryErrors.spam}</p>
-                  )}
                   <div className="flex gap-2">
                     <button
                       type="submit"
