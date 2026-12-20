@@ -9,6 +9,9 @@ export interface GoogleMapsReview {
 }
 
 interface GoogleMapsPlace {
+  displayName?: string;
+  formattedAddress?: string;
+  id?: string;
   fetchFields(options: { fields: string[] }): Promise<void>;
   googleMapsURI?: string;
   rating?: number;
@@ -18,6 +21,12 @@ interface GoogleMapsPlace {
 
 interface GoogleMapsPlacesLibrary {
   Place: new (options: { id: string }) => GoogleMapsPlace;
+  searchByText(options: {
+    fields: string[];
+    maxResultCount: number;
+    region: string;
+    textQuery: string;
+  }): Promise<{ places?: GoogleMapsPlace[] }>;
 }
 
 interface GoogleMapsNamespace {
@@ -74,15 +83,43 @@ function loadPlacesLibrary(apiKey: string) {
   return placesLibraryPromise;
 }
 
-export async function fetchGoogleMapsReviews(apiKey: string, placeId: string) {
+export async function fetchGoogleMapsReviews(
+  apiKey: string,
+  options: { placeId?: string; placeQuery?: string },
+) {
   const normalizedApiKey = apiKey.trim();
-  const normalizedPlaceId = placeId.trim();
-  if (!normalizedApiKey || !normalizedPlaceId) {
-    throw new Error("Google Maps API key and Place ID are required.");
+  const normalizedPlaceId = options.placeId?.trim() ?? "";
+  const normalizedPlaceQuery = options.placeQuery?.trim() ?? "";
+  if (!normalizedApiKey || (!normalizedPlaceId && !normalizedPlaceQuery)) {
+    throw new Error("A Google Maps API key and place name or Place ID are required.");
   }
 
-  const { Place } = await loadPlacesLibrary(normalizedApiKey);
-  const place = new Place({ id: normalizedPlaceId });
+  const placesLibrary = await loadPlacesLibrary(normalizedApiKey);
+  const { Place } = placesLibrary;
+  let placeId = normalizedPlaceId;
+
+  if (!placeId) {
+    const { places } = await placesLibrary.searchByText({
+      textQuery: normalizedPlaceQuery,
+      fields: ["id", "displayName", "formattedAddress"],
+      region: "ph",
+      maxResultCount: 5,
+    });
+    const normalizedQuery = normalizedPlaceQuery.split(",")[0].trim().toLowerCase();
+    const match = places?.find(
+      (candidate) =>
+        candidate.displayName?.toLowerCase().includes(normalizedQuery) &&
+        /cubao|quezon city/i.test(candidate.formattedAddress ?? ""),
+    ) ?? places?.find((candidate) => candidate.displayName?.toLowerCase().includes(normalizedQuery));
+
+    if (!match?.id) {
+      throw new Error(`No Google Maps place matching "${normalizedPlaceQuery}" was found.`);
+    }
+
+    placeId = match.id;
+  }
+
+  const place = new Place({ id: placeId });
   await place.fetchFields({
     fields: ["googleMapsURI", "rating", "reviews", "userRatingCount"],
   });

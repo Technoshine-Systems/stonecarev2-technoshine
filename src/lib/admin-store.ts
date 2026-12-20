@@ -1332,27 +1332,6 @@ export function useServicePages() {
   return useServicePagesState().services;
 }
 
-const seedSocialReels: SocialReelRecord[] = [
-  {
-    id: "company-reel-01",
-    title: "Project Reel 01",
-    href: "https://www.facebook.com/reel/830650776652467",
-    sortOrder: 1,
-    isPublished: true,
-    createdAt: now(),
-    updatedAt: now(),
-  },
-  {
-    id: "company-reel-02",
-    title: "Project Reel 02",
-    href: "https://www.facebook.com/reel/4472370363007058",
-    sortOrder: 2,
-    isPublished: true,
-    createdAt: now(),
-    updatedAt: now(),
-  },
-];
-
 function normalizeSocialReel(reel: SocialReelRecord, index: number): SocialReelRecord {
   const timestamp = reel.createdAt || now();
 
@@ -1375,11 +1354,7 @@ function sortSocialReels(reels: SocialReelRecord[]) {
 }
 
 export function getSocialReels() {
-  return sortSocialReels(readJson<SocialReelRecord[]>(socialReelStorageKey, seedSocialReels));
-}
-
-export function getPublishedSocialReels() {
-  return getSocialReels().filter((reel) => reel.isPublished && reel.href);
+  return sortSocialReels(readJson<SocialReelRecord[]>(socialReelStorageKey, []));
 }
 
 async function loadSocialReels(publishedOnly = false) {
@@ -1403,15 +1378,12 @@ export async function saveSocialReels(reels: SocialReelRecord[]) {
 }
 
 export function useSocialReelsState(publishedOnly = false) {
-  const [reels, setReels] = useState(() =>
-    publishedOnly ? getPublishedSocialReels() : getSocialReels(),
-  );
+  const [reels, setReels] = useState(() => (publishedOnly ? [] : getSocialReels()));
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
 
   useEffect(() => {
     let isActive = true;
-    const refresh = () => setReels(publishedOnly ? getPublishedSocialReels() : getSocialReels());
     const refreshFromApi = async () => {
       setIsLoading(true);
       setError(null);
@@ -1422,10 +1394,18 @@ export function useSocialReelsState(publishedOnly = false) {
       } catch (loadError) {
         if (!isActive) return;
         setError(loadError);
-        refresh();
+        setReels(publishedOnly ? [] : getSocialReels());
       } finally {
         if (isActive) setIsLoading(false);
       }
+    };
+
+    const refresh = () => {
+      if (publishedOnly) {
+        void refreshFromApi();
+        return;
+      }
+      setReels(getSocialReels());
     };
 
     void refreshFromApi();
