@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { Expand, ImageOff } from "lucide-react";
 import { Lightbox, type LightboxSlide } from "@/components/gallery-redesign/Lightbox";
-import { useGalleryImagesState } from "@/lib/admin-store";
+import { PublicContentError } from "@/components/PublicContentError";
+import { useGalleryImagesState } from "@/lib/public-content";
 
 function galleryAssetPath(path: string) {
   if (/^(https?:|data:|blob:)/i.test(path)) return path;
@@ -10,7 +11,7 @@ function galleryAssetPath(path: string) {
 
 export function FullGallery() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const { images } = useGalleryImagesState(true);
+  const { images, isLoading, error, retry } = useGalleryImagesState();
   const galleryItems = useMemo(
     () => images.filter((item) => item.isPublished && item.imageUrl),
     [images],
@@ -37,7 +38,13 @@ export function FullGallery() {
           </p>
         </div>
 
-        {galleryItems.length === 0 ? (
+        {error && <div className="mb-6"><PublicContentError error={error} retry={retry} /></div>}
+
+        {isLoading ? (
+          <div role="status" className="flex min-h-60 items-center justify-center border border-dashed border-border bg-background px-6 text-sm text-muted-foreground">
+            Loading published gallery images…
+          </div>
+        ) : galleryItems.length === 0 && !error ? (
           <div className="flex min-h-60 flex-col items-center justify-center border border-dashed border-border bg-background px-6 py-10 text-center">
             <ImageOff className="h-10 w-10 text-primary" aria-hidden="true" />
             <h4 className="mt-4 font-display text-2xl font-bold uppercase tracking-normal text-foreground">
@@ -47,7 +54,7 @@ export function FullGallery() {
               Published gallery images will appear here once they are available.
             </p>
           </div>
-        ) : (
+        ) : galleryItems.length > 0 ? (
           <div className="columns-2 gap-3 sm:gap-4 md:columns-3 lg:columns-4">
             {galleryItems.map((item, index) => (
               <button
@@ -74,7 +81,7 @@ export function FullGallery() {
               </button>
             ))}
           </div>
-        )}
+        ) : null}
       </div>
 
       {openIndex !== null && slides.length > 0 && (

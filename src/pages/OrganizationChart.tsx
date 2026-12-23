@@ -11,7 +11,8 @@ import OrgChart, {
   type TierType,
   type TierVisibility,
 } from "@/components/OrgChart";
-import { useEmployees } from "@/lib/admin-store";
+import { PublicContentError } from "@/components/PublicContentError";
+import { usePublicEmployeesState } from "@/lib/public-content";
 
 const CHART_WIDTH = 1200;
 const DEFAULT_VISIBILITY: TierVisibility = {
@@ -43,7 +44,7 @@ const ORGANIZATION_PDF = `${import.meta.env.BASE_URL}org-chart.pdf`;
 export default function OrganizationChart() {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<HTMLDivElement | null>(null);
-  const employees = useEmployees(true);
+  const { employees, isLoading, error, retry } = usePublicEmployeesState();
   const [visibleTiers, setVisibleTiers] =
     useState<TierVisibility>(DEFAULT_VISIBILITY);
   const [exitingTiers, setExitingTiers] =
@@ -184,6 +185,21 @@ export default function OrganizationChart() {
         aria-label="Technoshine organization chart"
         className="relative min-h-0 w-full flex-1 overflow-hidden"
       >
+        {(isLoading || error || employees.length === 0) && (
+          <div className="absolute inset-x-3 top-3 z-20 mx-auto max-w-3xl">
+            {error ? (
+              <PublicContentError error={error} retry={retry} />
+            ) : isLoading ? (
+              <p role="status" className="border border-black/10 bg-white/95 px-4 py-3 text-center text-sm text-black/70 shadow-sm">
+                Loading active organization chart…
+              </p>
+            ) : (
+              <p role="status" className="border border-black/10 bg-white/95 px-4 py-3 text-center text-sm text-black/70 shadow-sm">
+                No active organization chart records are available.
+              </p>
+            )}
+          </div>
+        )}
         <div
           ref={viewportRef}
           className="org-chart-viewport absolute inset-x-0 top-0 hidden overflow-x-auto overflow-y-scroll overscroll-contain sm:bottom-0 sm:block"

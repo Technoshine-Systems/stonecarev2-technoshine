@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { Expand, ImageOff } from "lucide-react";
 import { Lightbox, type LightboxSlide } from "@/components/gallery-redesign/Lightbox";
-import { useGalleryImagesState } from "@/lib/admin-store";
+import { PublicContentError } from "@/components/PublicContentError";
+import { useGalleryImagesState } from "@/lib/public-content";
 
 function galleryAssetPath(path: string) {
   if (/^(https?:|data:|blob:)/i.test(path)) return path;
@@ -10,7 +11,7 @@ function galleryAssetPath(path: string) {
 
 export function WorkGrid() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const { images } = useGalleryImagesState(true);
+  const { images, isLoading, error, retry } = useGalleryImagesState();
   const featuredWork = useMemo(() => {
     const publishedImages = images.filter((item) => item.isPublished && item.imageUrl);
     const featuredImages = publishedImages.filter((item) => item.isFeatured);
@@ -35,7 +36,13 @@ export function WorkGrid() {
           </h3>
         </div>
 
-        {featuredWork.length === 0 ? (
+        {error && <div className="mb-6"><PublicContentError error={error} retry={retry} /></div>}
+
+        {isLoading ? (
+          <div role="status" className="flex min-h-56 items-center justify-center border border-dashed border-border bg-card px-6 text-sm text-muted-foreground">
+            Loading published project images…
+          </div>
+        ) : featuredWork.length === 0 && !error ? (
           <div className="flex min-h-56 flex-col items-center justify-center border border-dashed border-border bg-card px-6 py-10 text-center">
             <ImageOff className="h-10 w-10 text-primary" aria-hidden="true" />
             <h4 className="mt-4 font-display text-2xl font-bold uppercase tracking-normal text-foreground">
@@ -45,7 +52,7 @@ export function WorkGrid() {
               Featured gallery images will appear here once they are published.
             </p>
           </div>
-        ) : (
+        ) : featuredWork.length > 0 ? (
           <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
             {featuredWork.map((item, index) => (
               <button
@@ -72,7 +79,7 @@ export function WorkGrid() {
               </button>
             ))}
           </div>
-        )}
+        ) : null}
       </div>
 
       {openIndex !== null && slides.length > 0 && (

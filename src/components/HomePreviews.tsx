@@ -17,7 +17,13 @@ import {
   serviceItems,
   type ServiceItem,
 } from "@/lib/site-content";
-import { useGalleryImagesState, useServicePagesState, useSocialReelsState, type ServicePageRecord } from "@/lib/admin-store";
+import { PublicContentError } from "@/components/PublicContentError";
+import {
+  useGalleryImagesState,
+  useServicePagesState,
+  useSocialReelsState,
+  type ServicePageRecord,
+} from "@/lib/public-content";
 
 function assetPath(path: string) {
   if (/^(https?:|data:|blob:)/i.test(path)) return path;
@@ -36,12 +42,18 @@ function facebookVideoEmbedUrl(href: string) {
 }
 
 function mergeServicePages(servicePages: ServicePageRecord[]): ServiceItem[] {
-  return serviceItems.map((service) => {
-    const page = servicePages.find((item) => item.slug === service.slug);
-    if (!page) return service;
+  return servicePages.map((page) => {
+    const template = serviceItems.find((service) => service.slug === page.slug);
 
     return {
-      ...service,
+      ...(template ?? {
+        slug: page.slug,
+        title: page.title,
+        summary: page.summary,
+        image: page.heroImageUrl,
+        scope: [],
+        showcaseImages: [],
+      }),
       title: page.title,
       summary: page.summary,
       image: page.heroImageUrl,
@@ -108,13 +120,19 @@ function RouteButton({
 }
 
 export function ServicesPreview() {
-  const { services: servicePages } = useServicePagesState();
+  const { services: servicePages, isLoading, error, retry } = useServicePagesState();
   const services = useMemo(() => {
     const mergedServices = mergeServicePages(servicePages);
 
-    return homepageServiceOrder
+    const orderedServices = homepageServiceOrder
       .map((slug) => mergedServices.find((service) => service.slug === slug))
-      .filter((service): service is ServiceItem => Boolean(service))
+      .filter((service): service is ServiceItem => Boolean(service));
+    const additionalServices = mergedServices.filter(
+      (service) => !homepageServiceOrder.includes(service.slug),
+    );
+
+    return [...orderedServices, ...additionalServices]
+      .slice(0, 4)
       .map(formatHomepageService);
   }, [servicePages]);
 
@@ -132,8 +150,18 @@ export function ServicesPreview() {
           </div>
         </div>
 
+        {error && <div className="mt-8"><PublicContentError error={error} retry={retry} /></div>}
+
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {services.map((service) => (
+          {isLoading ? (
+            <p role="status" className="col-span-full py-8 text-center text-sm text-muted-foreground">
+              Loading published services…
+            </p>
+          ) : services.length === 0 && !error ? (
+            <p role="status" className="col-span-full py-8 text-center text-sm text-muted-foreground">
+              No published services are available right now.
+            </p>
+          ) : services.map((service) => (
             <Link
               key={service.title}
               href={`/services/${service.slug}`}
@@ -228,7 +256,7 @@ export function AboutPreview() {
 }
 
 export function SocialReelsPreview() {
-  const { reels } = useSocialReelsState(true);
+  const { reels, isLoading, error, retry } = useSocialReelsState();
   const visibleReels = useMemo(
     () => reels.filter((reel) => reel.isPublished && reel.href),
     [reels],
@@ -276,7 +304,13 @@ export function SocialReelsPreview() {
           </p>
         </div>
 
-        {visibleReels.length === 0 ? (
+        {error && <div className="mb-6"><PublicContentError error={error} retry={retry} /></div>}
+
+        {isLoading && visibleReels.length === 0 ? (
+          <div role="status" className="flex min-h-60 items-center justify-center border border-dashed border-neutral-300 bg-neutral-50 px-6 text-sm text-muted-foreground">
+            Loading published reels…
+          </div>
+        ) : visibleReels.length === 0 && !error ? (
           <div
             role="status"
             className="flex min-h-60 flex-col items-center justify-center rounded-md border border-dashed border-neutral-300 bg-neutral-50 px-6 py-10 text-center"
@@ -294,7 +328,7 @@ export function SocialReelsPreview() {
               Published reels will appear here once they are available.
             </p>
           </div>
-        ) : (
+        ) : visibleReels.length > 0 ? (
           <div className="relative" data-aos="fade-up" data-aos-delay="100" data-aos-duration="700">
             <button
               type="button"
@@ -344,14 +378,14 @@ export function SocialReelsPreview() {
               <ChevronRight className="h-5 w-5" />
             </button>
           </div>
-        )}
+        ) : null}
       </div>
     </section>
   );
 }
 
 export function WorkPreview() {
-  const { images } = useGalleryImagesState(true);
+  const { images, isLoading, error, retry } = useGalleryImagesState();
   const galleryHighlights = useMemo(() => {
     const publishedImages = images.filter((image) => image.isPublished && image.imageUrl);
     const featuredImages = publishedImages.filter((image) => image.isFeatured);
@@ -378,7 +412,13 @@ export function WorkPreview() {
           </div>
         </div>
 
-        {galleryHighlights.length === 0 ? (
+        {error && <div className="mt-8"><PublicContentError error={error} retry={retry} /></div>}
+
+        {isLoading ? (
+          <div role="status" className="mt-12 flex min-h-60 items-center justify-center border border-dashed border-border bg-card px-6 text-sm text-muted-foreground">
+            Loading published gallery images…
+          </div>
+        ) : galleryHighlights.length === 0 && !error ? (
           <div className="mt-12 flex min-h-60 flex-col items-center justify-center rounded-md border border-dashed border-border bg-card px-6 py-10 text-center">
             <ImageOff className="h-10 w-10 text-primary" aria-hidden="true" />
             <h3 className="mt-4 font-display text-2xl font-bold uppercase tracking-normal text-foreground">
@@ -388,7 +428,7 @@ export function WorkPreview() {
               Published homepage gallery images will appear here once they are available.
             </p>
           </div>
-        ) : (
+        ) : galleryHighlights.length > 0 ? (
           <div className="mt-12 grid gap-4 md:grid-cols-3">
             {galleryHighlights.map((item) => (
               <Link
@@ -415,7 +455,7 @@ export function WorkPreview() {
               </Link>
             ))}
           </div>
-        )}
+        ) : null}
       </div>
     </section>
   );

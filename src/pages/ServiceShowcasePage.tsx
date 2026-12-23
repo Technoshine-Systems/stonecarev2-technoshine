@@ -3,8 +3,9 @@ import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
 import { Link, useRoute } from "wouter";
 import { SiteLayout } from "@/components/SiteLayout";
 import { ServiceShowcaseSkeleton } from "@/components/PageSkeletons";
+import { PublicContentError } from "@/components/PublicContentError";
 import { serviceItems, type ServiceItem } from "@/lib/site-content";
-import { useServicePagesState, type ServicePageRecord } from "@/lib/admin-store";
+import { useServicePagesState, type ServicePageRecord } from "@/lib/public-content";
 import { useSeo } from "@/lib/use-seo";
 
 function assetPath(path: string) {
@@ -13,12 +14,18 @@ function assetPath(path: string) {
 }
 
 function mergeServicePages(servicePages: ServicePageRecord[]): ServiceItem[] {
-  return serviceItems.map((service) => {
-    const page = servicePages.find((item) => item.slug === service.slug);
-    if (!page) return service;
+  return servicePages.map((page) => {
+    const template = serviceItems.find((service) => service.slug === page.slug);
 
     return {
-      ...service,
+      ...(template ?? {
+        slug: page.slug,
+        title: page.title,
+        summary: page.summary,
+        image: page.heroImageUrl,
+        scope: [],
+        showcaseImages: [],
+      }),
       title: page.title,
       summary: page.summary,
       image: page.heroImageUrl,
@@ -35,7 +42,7 @@ export default function ServiceShowcasePage() {
   const [, params] = useRoute<{ slug: string }>("/services/:slug");
   const [, trailingParams] = useRoute<{ slug: string }>("/services/:slug/");
   const slug = params?.slug ?? trailingParams?.slug ?? "";
-  const { services: servicePages, isLoading } = useServicePagesState();
+  const { services: servicePages, isLoading, error, retry } = useServicePagesState();
   const services = useMemo(() => mergeServicePages(servicePages), [servicePages]);
   const service = services.find((item) => item.slug === slug);
 
@@ -59,6 +66,7 @@ export default function ServiceShowcasePage() {
       <SiteLayout>
         <section className="bg-white px-4 py-24 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl border border-neutral-200 bg-white p-8 text-center shadow-sm">
+            {error && <div className="mb-6 text-left"><PublicContentError error={error} retry={retry} /></div>}
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">
               Service Not Found
             </p>
@@ -85,6 +93,11 @@ export default function ServiceShowcasePage() {
 
   return (
     <SiteLayout>
+      {error && (
+        <div className="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+          <PublicContentError error={error} retry={retry} />
+        </div>
+      )}
       <section className="relative min-h-[78svh] overflow-hidden bg-black">
         <img
           src={assetPath(service.image)}
@@ -147,31 +160,37 @@ export default function ServiceShowcasePage() {
                 </h2>
               </div>
               <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-                Temporary images are placed here so you can replace them with actual cleaned project photos anytime.
+                Published service images from completed Technoshine projects.
               </p>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              {service.showcaseImages.map((image, index) => (
-                <figure
-                  key={`${image.src}-${index}`}
-                  className={index === 0 ? "sm:col-span-2" : undefined}
-                >
-                  <div className={index === 0 ? "aspect-[16/8] overflow-hidden bg-neutral-100" : "aspect-[4/3] overflow-hidden bg-neutral-100"}>
-                    <img
-                      src={assetPath(image.src)}
-                      alt={image.alt}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-cover transition duration-500 hover:scale-[1.025]"
-                    />
-                  </div>
-                  <figcaption className="border-x border-b border-neutral-200 bg-white px-4 py-3 text-sm font-semibold text-foreground">
-                    {image.caption}
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
+            {service.showcaseImages.length === 0 ? (
+              <p role="status" className="border border-dashed border-neutral-200 bg-white px-6 py-10 text-center text-sm text-muted-foreground">
+                No published service images are available yet.
+              </p>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {service.showcaseImages.map((image, index) => (
+                  <figure
+                    key={`${image.src}-${index}`}
+                    className={index === 0 ? "sm:col-span-2" : undefined}
+                  >
+                    <div className={index === 0 ? "aspect-[16/8] overflow-hidden bg-neutral-100" : "aspect-[4/3] overflow-hidden bg-neutral-100"}>
+                      <img
+                        src={assetPath(image.src)}
+                        alt={image.alt}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover transition duration-500 hover:scale-[1.025]"
+                      />
+                    </div>
+                    <figcaption className="border-x border-b border-neutral-200 bg-white px-4 py-3 text-sm font-semibold text-foreground">
+                      {image.caption}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </section>

@@ -210,12 +210,6 @@ export function Footer() {
               >
                 Organization
               </Link>
-              <Link
-                href="/help"
-                className="inline-flex w-full items-center justify-center border border-foreground/20 px-6 py-2.5 font-display text-sm font-bold uppercase tracking-wider text-foreground transition-colors hover:border-primary hover:text-primary"
-              >
-                Help Center
-              </Link>
             </div>
           </div>
 

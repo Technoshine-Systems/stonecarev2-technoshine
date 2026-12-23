@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import { useGalleryImagesState, type GalleryImageRecord } from "@/lib/admin-store";
+import { PublicContentError } from "@/components/PublicContentError";
+import { useGalleryImagesState, type GalleryImageRecord } from "@/lib/public-content";
 
 type HeroSlide =
   | { type: "video"; id: string; src: string; poster: string; title: string; caption: string }
@@ -36,7 +37,7 @@ function galleryImageToHeroSlide(image: GalleryImageRecord): HeroSlide {
 }
 
 export function HeroMediaSlider() {
-  const { images } = useGalleryImagesState(true);
+  const { images, error, retry } = useGalleryImagesState();
   const heroSlides = useMemo(() => {
     const publishedImages = images.filter((image) => image.isPublished && image.imageUrl);
     const heroImages = publishedImages.filter((image) => image.isHero);
@@ -214,6 +215,11 @@ export function HeroMediaSlider() {
       onMouseMove={revealVideoControls}
       onPointerDown={revealVideoControls}
     >
+      {error && (
+        <div className="absolute inset-x-4 top-24 z-40 mx-auto max-w-3xl">
+          <PublicContentError error={error} retry={retry} />
+        </div>
+      )}
       <AnimatePresence custom={direction} mode="sync" initial={false}>
         <motion.div
           key={activeSlide.id}

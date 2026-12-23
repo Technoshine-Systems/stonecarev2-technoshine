@@ -1,4 +1,4 @@
-import { Switch, Route, Router as WouterRouter, useLocation, useRoute } from "wouter";
+import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { HeroUIProvider, ToastProvider } from "@heroui/react";
 import { useEffect } from "react";
@@ -22,10 +22,6 @@ import ContactPage from "@/pages/ContactPage";
 import GalleryRedesignPage from "@/pages/GalleryRedesignPage";
 import ServiceShowcasePage from "@/pages/ServiceShowcasePage";
 import ServicesPage from "@/pages/ServicesPage";
-import HelpPage from "@/pages/HelpPage";
-import ProductInfoPage from "@/pages/ProductInfoPage";
-import { getHelpProductInfoFromList, usePublicHelpProductsState } from "@/lib/help-products";
-import { heartbeatIntervalMs, trackSitePageView, trackSiteVisitor } from "@/lib/site-analytics";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -35,33 +31,6 @@ const queryClient = new QueryClient({
     },
   },
 });
-
-function getLegacyProductHelpCode(productId: string) {
-  const code = productId
-    .trim()
-    .toLowerCase()
-    .replace(/-\d+(?:-(?:liters?|kgs?|kilograms?|g|grams?))?$/i, "");
-  return /^t-[a-z0-9]+$/i.test(code) ? code.toUpperCase() : "";
-}
-
-function LegacyProductHelpRedirect() {
-  const [, navigate] = useLocation();
-  const [, params] = useRoute<{ legacyProductId: string }>("/product/help/:legacyProductId");
-  const [, trailingParams] = useRoute<{ legacyProductId: string }>("/product/help/:legacyProductId/");
-  const legacyProductId = params?.legacyProductId ?? trailingParams?.legacyProductId ?? "";
-  const legacyProductCode = getLegacyProductHelpCode(legacyProductId);
-  const { products, isLoading } = usePublicHelpProductsState();
-  const product = legacyProductCode ? getHelpProductInfoFromList(legacyProductCode, products) : undefined;
-  const destinationPath = product ? `/help/product-info/${product.slug}` : "/help";
-
-  useEffect(() => {
-    if (isLoading) return;
-
-    navigate(destinationPath, { replace: true });
-  }, [destinationPath, isLoading, navigate]);
-
-  return null;
-}
 
 function Router() {
   return (
@@ -85,14 +54,6 @@ function Router() {
       <Route path="/clients/" component={ClientsPage} />
       <Route path="/contact" component={ContactPage} />
       <Route path="/contact/" component={ContactPage} />
-
-      {/* Visible to public users: /help, /help/product-info/:productId */}
-      <Route path="/help" component={HelpPage} />
-      <Route path="/help/" component={HelpPage} />
-      <Route path="/help/product-info/:productId" component={ProductInfoPage} />
-      <Route path="/help/product-info/:productId/" component={ProductInfoPage} />
-      <Route path="/product/help/:legacyProductId" component={LegacyProductHelpRedirect} />
-      <Route path="/product/help/:legacyProductId/" component={LegacyProductHelpRedirect} />
 
       {/* Visible to public users: /employees/list */}
       <Route path="/employees/list" component={EmployeesList} />
@@ -142,33 +103,6 @@ function ScrollToTop() {
   return null;
 }
 
-function VisitorHeartbeat() {
-  const [location] = useLocation();
-
-  useEffect(() => {
-    trackSitePageView();
-  }, [location]);
-
-  useEffect(() => {
-    trackSiteVisitor();
-
-    const intervalId = window.setInterval(trackSiteVisitor, heartbeatIntervalMs);
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible") {
-        trackSiteVisitor();
-      }
-    };
-
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    return () => {
-      window.clearInterval(intervalId);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-    };
-  }, []);
-
-  return null;
-}
-
 function App() {
   useEffect(() => {
     AOS.init({
@@ -186,7 +120,6 @@ function App() {
         <TooltipProvider>
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
             <ScrollToTop />
-            <VisitorHeartbeat />
             <Router />
           </WouterRouter>
           <ToastProvider

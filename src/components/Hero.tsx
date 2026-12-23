@@ -1,15 +1,10 @@
 import { motion } from "framer-motion";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { Link } from "wouter";
-import {
-  defaultHomepageHeroBackground,
-  getContentSectionBody,
-  homepageHeroBackgroundContentKey,
-  usePublicContentSections,
-} from "@/lib/admin-store";
 
 const heroServices =
   "Marble Restoration | Granite Care | Terrazzo Polishing | Tiles Cleaning | Floor Maintenance";
+const heroBackgroundImage = "images/hero-marble-floor-stair.jpg";
 
 function heroAssetPath(path: string) {
   if (!path) return "";
@@ -18,13 +13,6 @@ function heroAssetPath(path: string) {
 }
 
 export function Hero() {
-  const contentSections = usePublicContentSections();
-  const heroBackgroundImage = getContentSectionBody(
-    contentSections,
-    homepageHeroBackgroundContentKey,
-    defaultHomepageHeroBackground,
-  );
-
   const scrollToServices = () => {
     const element = document.querySelector("#services-preview");
     if (!element) return;

@@ -7,7 +7,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import type { EmployeeRecord } from "@/lib/admin-store";
+import type { EmployeeRecord } from "@/lib/public-content";
 
 export type TierType = "board" | "leadership" | "dept" | "staff";
 type AvatarColorType = "orange" | "blue" | "it" | "gray";

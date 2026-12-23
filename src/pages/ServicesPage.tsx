@@ -3,8 +3,9 @@ import { Link } from "wouter";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { ServiceCardSkeletons } from "@/components/PageSkeletons";
+import { PublicContentError } from "@/components/PublicContentError";
 import { serviceItems, type ServiceItem } from "@/lib/site-content";
-import { useServicePagesState, type ServicePageRecord } from "@/lib/admin-store";
+import { useServicePagesState, type ServicePageRecord } from "@/lib/public-content";
 
 function assetPath(path: string) {
   if (/^(https?:|data:|blob:)/i.test(path)) return path;
@@ -12,12 +13,18 @@ function assetPath(path: string) {
 }
 
 function mergeServicePages(servicePages: ServicePageRecord[]): ServiceItem[] {
-  return serviceItems.map((service) => {
-    const page = servicePages.find((item) => item.slug === service.slug);
-    if (!page) return service;
+  return servicePages.map((page) => {
+    const template = serviceItems.find((service) => service.slug === page.slug);
 
     return {
-      ...service,
+      ...(template ?? {
+        slug: page.slug,
+        title: page.title,
+        summary: page.summary,
+        image: page.heroImageUrl,
+        scope: [],
+        showcaseImages: [],
+      }),
       title: page.title,
       summary: page.summary,
       image: page.heroImageUrl,
@@ -31,7 +38,7 @@ function mergeServicePages(servicePages: ServicePageRecord[]): ServiceItem[] {
 }
 
 export default function ServicesPage() {
-  const { services: servicePages, isLoading } = useServicePagesState();
+  const { services: servicePages, isLoading, error, retry } = useServicePagesState();
   const services = useMemo(() => mergeServicePages(servicePages), [servicePages]);
 
   return (
@@ -54,9 +61,15 @@ export default function ServicesPage() {
             </p>
           </div>
 
+          {error && <div className="mt-8"><PublicContentError error={error} retry={retry} /></div>}
+
           <div className="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {isLoading ? (
               <ServiceCardSkeletons count={services.length} />
+            ) : services.length === 0 ? (
+              <p className="col-span-full border border-dashed border-border bg-card px-6 py-10 text-center text-sm text-muted-foreground">
+                No published services are available right now.
+              </p>
             ) : (
               services.map((service) => (
               <Link
