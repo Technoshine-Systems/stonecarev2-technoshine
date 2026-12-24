@@ -21,7 +21,20 @@ export function publicAssetUrl(path: string) {
   const value = path.trim();
   if (!value) return "";
   if (/^(https?:|data:|blob:)/i.test(value)) return value;
-  return `${import.meta.env.BASE_URL}${value.replace(/^\/+/, "")}`;
+
+  const normalizedPath = value.replace(/^\/+/, "");
+  if (normalizedPath.startsWith("uploads/")) {
+    return apiUrl(normalizedPath);
+  }
+
+  const baseUrl = import.meta.env.BASE_URL;
+  const basePath = baseUrl.replace(/^\/+|\/+$/g, "");
+  const assetPath =
+    basePath && (normalizedPath === basePath || normalizedPath.startsWith(`${basePath}/`))
+      ? normalizedPath.slice(basePath.length).replace(/^\/+/, "")
+      : normalizedPath;
+
+  return `${baseUrl}${assetPath}`;
 }
 
 export async function fetchPublicList<T>(resource: string, signal?: AbortSignal): Promise<T[]> {

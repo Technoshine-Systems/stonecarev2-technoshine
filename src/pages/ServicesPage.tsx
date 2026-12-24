@@ -3,14 +3,10 @@ import { Link } from "wouter";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { ServiceCardSkeletons } from "@/components/PageSkeletons";
+import { ServiceImage } from "@/components/ServiceImage";
 import { PublicContentError } from "@/components/PublicContentError";
 import { serviceItems, type ServiceItem } from "@/lib/site-content";
 import { useServicePagesState, type ServicePageRecord } from "@/lib/public-content";
-
-function assetPath(path: string) {
-  if (/^(https?:|data:|blob:)/i.test(path)) return path;
-  return `${import.meta.env.BASE_URL}${path}`;
-}
 
 function mergeServicePages(servicePages: ServicePageRecord[]): ServiceItem[] {
   return servicePages.map((page) => {
@@ -78,8 +74,9 @@ export default function ServicesPage() {
                 className="group overflow-hidden rounded-md border border-border bg-card shadow-sm transition hover:border-primary"
               >
                 <div className="aspect-[16/10] overflow-hidden bg-neutral-100">
-                  <img
-                    src={assetPath(service.image)}
+                  <ServiceImage
+                    src={service.image}
+                    fallbackSrc={service.showcaseImages[0]?.src}
                     alt={service.title}
                     loading="lazy"
                     decoding="async"

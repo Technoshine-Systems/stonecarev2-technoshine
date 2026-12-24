@@ -3,14 +3,15 @@ import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
 import { Link, useRoute } from "wouter";
 import { SiteLayout } from "@/components/SiteLayout";
 import { ServiceShowcaseSkeleton } from "@/components/PageSkeletons";
+import { ServiceImage } from "@/components/ServiceImage";
 import { PublicContentError } from "@/components/PublicContentError";
 import { serviceItems, type ServiceItem } from "@/lib/site-content";
 import { useServicePagesState, type ServicePageRecord } from "@/lib/public-content";
 import { useSeo } from "@/lib/use-seo";
+import { publicAssetUrl } from "@/lib/public-api";
 
 function assetPath(path: string) {
-  if (/^(https?:|data:|blob:)/i.test(path)) return path;
-  return `${import.meta.env.BASE_URL}${path}`;
+  return publicAssetUrl(path);
 }
 
 function mergeServicePages(servicePages: ServicePageRecord[]): ServiceItem[] {
@@ -99,8 +100,9 @@ export default function ServiceShowcasePage() {
         </div>
       )}
       <section className="relative min-h-[78svh] overflow-hidden bg-black">
-        <img
-          src={assetPath(service.image)}
+        <ServiceImage
+          src={service.image}
+          fallbackSrc={service.showcaseImages[0]?.src}
           alt={service.title}
           loading="eager"
           decoding="async"
@@ -223,8 +225,9 @@ export default function ServiceShowcasePage() {
                 className="group overflow-hidden border border-neutral-200 bg-white shadow-sm transition hover:border-primary"
               >
                 <div className="aspect-[16/10] overflow-hidden bg-neutral-100">
-                  <img
-                    src={assetPath(item.image)}
+                  <ServiceImage
+                    src={item.image}
+                    fallbackSrc={item.showcaseImages[0]?.src}
                     alt={item.title}
                     loading="lazy"
                     decoding="async"

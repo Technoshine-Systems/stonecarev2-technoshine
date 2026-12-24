@@ -17,6 +17,7 @@ import {
   serviceItems,
   type ServiceItem,
 } from "@/lib/site-content";
+import { ServiceImage } from "@/components/ServiceImage";
 import { PublicContentError } from "@/components/PublicContentError";
 import {
   useGalleryImagesState,
@@ -24,10 +25,10 @@ import {
   useSocialReelsState,
   type ServicePageRecord,
 } from "@/lib/public-content";
+import { publicAssetUrl } from "@/lib/public-api";
 
 function assetPath(path: string) {
-  if (/^(https?:|data:|blob:)/i.test(path)) return path;
-  return `${import.meta.env.BASE_URL}${path.replace(/^\/+/, "")}`;
+  return publicAssetUrl(path);
 }
 
 function facebookVideoEmbedUrl(href: string) {
@@ -168,8 +169,9 @@ export function ServicesPreview() {
               className="group overflow-hidden rounded-md border border-border bg-card shadow-sm transition-all hover:border-primary hover:shadow-[0_20px_50px_rgba(8,8,8,0.1)]"
             >
               <div className="aspect-[4/3] overflow-hidden bg-neutral-100">
-                <img
-                  src={assetPath(service.image)}
+                <ServiceImage
+                  src={service.image}
+                  fallbackSrc={service.showcaseImages[0]?.src}
                   alt={service.title}
                   loading="lazy"
                   decoding="async"
