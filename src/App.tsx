@@ -4,6 +4,7 @@ import { HeroUIProvider, ToastProvider } from "@heroui/react";
 import { useEffect } from "react";
 import AOS from "aos";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import VisitorTracker from "@/components/VisitorTracker";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import EmployeesList from "@/pages/EmployeesList";
@@ -120,6 +121,7 @@ function App() {
         <TooltipProvider>
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
             <ScrollToTop />
+            <VisitorTracker />
             <Router />
           </WouterRouter>
           <ToastProvider
