@@ -7,6 +7,7 @@ type ReviewLoadState = "loading" | "ready" | "error" | "unconfigured";
 
 const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim() ?? "";
 const placeId = import.meta.env.VITE_GOOGLE_MAPS_PLACE_ID?.trim() ?? "";
+const placeQuery = import.meta.env.VITE_GOOGLE_MAPS_PLACE_QUERY?.trim() || "Technoshine";
 
 function normalizeIndex(index: number, length: number) {
   return length === 0 ? 0 : ((index % length) + length) % length;
@@ -64,7 +65,7 @@ export function Reviews() {
   const [reviewCount, setReviewCount] = useState<number>();
   const [googleMapsUrl, setGoogleMapsUrl] = useState("");
   const [loadState, setLoadState] = useState<ReviewLoadState>(
-    apiKey && placeId ? "loading" : "unconfigured",
+    apiKey ? "loading" : "unconfigured",
   );
   const canSlide = reviews.length > 1;
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -78,7 +79,7 @@ export function Reviews() {
 
   useEffect(() => {
     let isActive = true;
-    if (!apiKey || !placeId) {
+    if (!apiKey) {
       setLoadState("unconfigured");
       return () => {
         isActive = false;
@@ -86,7 +87,7 @@ export function Reviews() {
     }
 
     setLoadState("loading");
-    void fetchGoogleMapsReviews(apiKey, placeId)
+    void fetchGoogleMapsReviews(apiKey, { placeId, placeQuery })
       .then((result) => {
         if (!isActive) return;
         setReviews(result.reviews.slice(0, 5));
@@ -133,7 +134,7 @@ export function Reviews() {
     googleMapsUrl ||
     (placeId
       ? `https://www.google.com/maps/search/?api=1&query_place_id=${encodeURIComponent(placeId)}`
-      : "");
+      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(placeQuery)}`);
 
   return (
     <section id="reviews" className="relative overflow-hidden bg-foreground py-20">
