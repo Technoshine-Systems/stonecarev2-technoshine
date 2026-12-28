@@ -10,56 +10,51 @@
 npm ci
 ```
 
-4. Create your local environment file:
+4. If you don't have a `.env.development.local` file yet, create one beside `package.json` from the example.
 
 ```powershell
-Copy-Item .env.example .env
+Copy-Item .env.example .env.development.local
 ```
 
-5. In `.env`, enter the actual backend URL, Botpress connection values, Google Maps API key, and Place ID:
+5. Set the backend origin in `.env.development.local`. Leave off `/api` because the frontend adds the route.
 
 ```env
-VITE_API_BASE_URL=https://your-backend.example.com
-VITE_BOTPRESS_BASE_URL=https://your-botpress-runtime.example.com
-VITE_BOTPRESS_BOT_ID=your-public-bot-id
-5. In `.env`, use the local PHP server URL and enter your Google Maps API key and Place ID:
-
-```env
-VITE_API_BASE_URL=http://localhost:8000
-VITE_GOOGLE_MAPS_API_KEY=your-browser-api-key
-VITE_GOOGLE_MAPS_PLACE_ID=
-VITE_GOOGLE_MAPS_PLACE_QUERY=Technoshine
+VITE_API_BASE_URL=http://127.0.0.1:8000
 ```
 
-Use the values provided for the project. Botpress uses its public runtime URL and bot ID; never put a Botpress access token in a `VITE_*` variable. Restrict the browser API key by website referrer and enable the required Google Maps APIs. Do not commit `.env`. See [BOTPRESS.md](./BOTPRESS.md) for inquiry workflow setup.
-6. Start the website:
-Enable Maps JavaScript API, Places API, Places API (New), and billing for the Google Cloud project that owns the browser API key. Restrict the key to your website referrers (including localhost for local development). The reviews page can find the place by the `VITE_GOOGLE_MAPS_PLACE_QUERY` text; use an exact Place ID instead if multiple places share the business name.
-
-6. If `technosh_data` already exists and has your data, do not re-import the schema. Otherwise, import `database/schema.sql` into phpMyAdmin to create the initial database. The local PHP connection defaults to XAMPP's `127.0.0.1`, MySQL user `root`, and an empty password. If your MySQL credentials differ, set `DB_HOST`, `DB_NAME`, `DB_USER`, and `DB_PASS` in the environment used to start PHP.
-7. Start the PHP server from the project folder (adjust the XAMPP path if needed):
+6. Start the PHP server in the separate `technoshine-api` project if it isn't already running. With XAMPP, run this command from the API folder.
 
 ```powershell
-& "C:\xampp\php\php.exe" -S localhost:8000
+& "C:\xampp\php\php.exe" -S 127.0.0.1:8000 index.php
 ```
 
-Verify the database connection at `http://localhost:8000/api/health.php`; a successful response is `{"ok":true,"database":"connected"}`.
-The Company Reels section loads only published rows from `social_reels` (`is_published = 1`). Start this PHP server before opening the website; if the API is unavailable, the page will not show hardcoded fallback reels.
-
-8. Start the website in a second terminal:
+7. Start the frontend in a second terminal from this project folder.
 
 ```bash
 npm run dev
 ```
 
-Open the local URL shown in the terminal, usually `http://localhost:5173`.
+Open the URL shown in the terminal, usually [http://localhost:5174](http://localhost:5174). Restart Vite after changing the environment file.
 
-The API reads and writes the existing `social_reels` table; it does not create, drop, or seed that table at runtime. To give OJT users your existing data, export `technosh_data` from phpMyAdmin and have each person import that SQL export into their own local MySQL server. `localhost` on their computer will not connect to your computer.
+## Check the API connection
+
+Open [Services](http://localhost:5174/services), open DevTools → Network → Fetch/XHR, and reload. The `services` request should return HTTP 200 with a JSON `data` array from [http://127.0.0.1:8000/api/public/services](http://127.0.0.1:8000/api/public/services).
+
+- [api-url.ts](./src/lib/api-url.ts) reads `VITE_API_BASE_URL` and joins it with each request path.
+- [public-api.ts](./src/lib/public-api.ts) fetches `/api/public/{resource}` and resolves uploaded images against the API origin.
+- [public-content.ts](./src/lib/public-content.ts) loads services, service images, gallery images, social reels, and employees.
+
+The development file stays local and does not affect production builds. For deployment, set `VITE_API_BASE_URL` at build time if the API runs on a different origin. Otherwise the frontend uses its own base path.
+
+## Optional integrations
+
+See [BOTPRESS.md](./BOTPRESS.md) for the public Botpress runtime URL, bot ID, and inquiry workflow. Never put access tokens in `VITE_*` variables.
+
+For Google reviews, set `VITE_GOOGLE_MAPS_API_KEY` and restrict the browser key to your website referrers, including localhost during development. Enable Maps JavaScript API, Places API, Places API (New), and billing for the Google Cloud project that owns the key. The reviews page can find the place by `VITE_GOOGLE_MAPS_PLACE_QUERY`. Use `VITE_GOOGLE_MAPS_PLACE_ID` if multiple places share the business name.
 
 ## Folder Structure
 
 ```text
-database/
-  schema.sql
 public/
   images/
   videos/
