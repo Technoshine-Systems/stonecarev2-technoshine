@@ -3,6 +3,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { HeroUIProvider, ToastProvider } from "@heroui/react";
 import { useEffect } from "react";
 import AOS from "aos";
+import { AIWidget } from "@/components/AIWidget";
+import { BackToTop } from "@/components/BackToTop";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import VisitorTracker from "@/components/VisitorTracker";
 import NotFound from "@/pages/not-found";
@@ -123,6 +125,8 @@ function App() {
             <ScrollToTop />
             <VisitorTracker />
             <Router />
+            <BackToTop />
+            <AIWidget />
           </WouterRouter>
           <ToastProvider
             maxVisibleToasts={4}

@@ -7,6 +7,24 @@ const heroServices =
   "Marble Restoration | Granite Care | Terrazzo Polishing | Tiles Cleaning | Floor Maintenance";
 const heroBackgroundImage = "images/hero-marble-floor-stair.jpg";
 
+const socialLinks = [
+  {
+    label: "Technoshine Facebook",
+    href: "https://www.facebook.com/profile.php?id=61568188433022",
+    Icon: Facebook,
+  },
+  {
+    label: "Technoshine TikTok",
+    href: "https://www.tiktok.com/@technoshine.ph",
+    Icon: FaTiktok,
+  },
+  {
+    label: "Technoshine Instagram",
+    href: "https://www.instagram.com/technoshine_ph/",
+    Icon: Instagram,
+  },
+];
+
 function heroAssetPath(path: string) {
   if (!path) return "";
   if (/^(https?:|data:|blob:)/i.test(path)) return path;
