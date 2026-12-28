@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
 import { serviceItems, type ServiceItem } from "@/lib/site-content";
+import { publicAssetUrl } from "@/lib/public-api";
 
 const slideDuration = 60000;
 const carouselTransition = { duration: 0.42, ease: [0.22, 1, 0.36, 1] as const };
 
 function serviceImagePath(image: string) {
-  return `${import.meta.env.BASE_URL}${image}`;
+  return publicAssetUrl(image);
 }
 
 export function Services({ items = serviceItems }: { items?: ServiceItem[] }) {

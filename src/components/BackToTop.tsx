@@ -94,7 +94,7 @@ export function BackToTop() {
           }}
           onPointerLeave={() => setHovered(false)}
           onBlur={() => setHovered(false)}
-          className="fixed bottom-8 right-8 z-50"
+          className="fixed bottom-24 right-4 z-50 sm:right-8"
           aria-label="Back to top"
         >
           {/* Outer pulsing ring */}

@@ -1,15 +1,29 @@
 import { motion } from "framer-motion";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown, Facebook, Instagram } from "lucide-react";
+import { FaTiktok } from "react-icons/fa";
 import { Link } from "wouter";
-import {
-  defaultHomepageHeroBackground,
-  getContentSectionBody,
-  homepageHeroBackgroundContentKey,
-  usePublicContentSections,
-} from "@/lib/admin-store";
 
 const heroServices =
   "Marble Restoration | Granite Care | Terrazzo Polishing | Tiles Cleaning | Floor Maintenance";
+const heroBackgroundImage = "images/hero-marble-floor-stair.jpg";
+
+const socialLinks = [
+  {
+    label: "Technoshine Facebook",
+    href: "https://www.facebook.com/profile.php?id=61568188433022",
+    Icon: Facebook,
+  },
+  {
+    label: "Technoshine TikTok",
+    href: "https://www.tiktok.com/@technoshine.ph",
+    Icon: FaTiktok,
+  },
+  {
+    label: "Technoshine Instagram",
+    href: "https://www.instagram.com/technoshine_ph/",
+    Icon: Instagram,
+  },
+];
 
 function heroAssetPath(path: string) {
   if (!path) return "";
@@ -18,13 +32,6 @@ function heroAssetPath(path: string) {
 }
 
 export function Hero() {
-  const contentSections = usePublicContentSections();
-  const heroBackgroundImage = getContentSectionBody(
-    contentSections,
-    homepageHeroBackgroundContentKey,
-    defaultHomepageHeroBackground,
-  );
-
   const scrollToServices = () => {
     const element = document.querySelector("#services-preview");
     if (!element) return;
