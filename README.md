@@ -16,15 +16,17 @@ npm ci
 Copy-Item .env.example .env
 ```
 
-5. In `.env`, enter the actual backend URL, Google Maps API key, and Place ID:
+5. In `.env`, enter the actual backend URL, Botpress connection values, Google Maps API key, and Place ID:
 
 ```env
 VITE_API_BASE_URL=https://your-backend.example.com
+VITE_BOTPRESS_BASE_URL=https://your-botpress-runtime.example.com
+VITE_BOTPRESS_BOT_ID=your-public-bot-id
 VITE_GOOGLE_MAPS_API_KEY=your-browser-api-key
 VITE_GOOGLE_MAPS_PLACE_ID=your-place-id
 ```
 
-Use the values provided for the project. Restrict the browser API key by website referrer and enable the required Google Maps APIs. Do not commit `.env`.
+Use the values provided for the project. Botpress uses its public runtime URL and bot ID; never put a Botpress access token in a `VITE_*` variable. Restrict the browser API key by website referrer and enable the required Google Maps APIs. Do not commit `.env`. See [BOTPRESS.md](./BOTPRESS.md) for inquiry workflow setup.
 6. Start the website:
 
 ```bash
