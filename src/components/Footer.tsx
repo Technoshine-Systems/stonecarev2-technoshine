@@ -56,16 +56,20 @@ const socialLinks = [
     label: "Technoshine Facebook",
     href: "https://www.facebook.com/profile.php?id=61568188433022",
     Icon: Facebook,
+    backgroundClass: "bg-[#1877F2]",
   },
   {
     label: "Technoshine Instagram",
     href: "https://www.instagram.com/technoshine_ph/",
     Icon: Instagram,
+    backgroundClass:
+      "bg-[linear-gradient(45deg,#feda75_0%,#fa7e1e_25%,#d62976_50%,#962fbf_75%,#4f5bd5_100%)]",
   },
   {
     label: "Technoshine TikTok",
     href: "https://www.tiktok.com/@technoshine.ph",
     Icon: FaTiktok,
+    backgroundClass: "bg-black",
   },
 ];
 
@@ -242,14 +246,14 @@ export function Footer() {
                 Social Links
               </p>
               <div className="flex justify-end gap-3">
-                {socialLinks.map(({ label, href, Icon }) => (
+                {socialLinks.map(({ label, href, Icon, backgroundClass }) => (
                   <a
                     key={label}
                     href={href}
                     target="_blank"
                     rel="noreferrer"
                     aria-label={label}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-foreground text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-white"
+                    className={`flex h-10 w-10 items-center justify-center rounded-full border border-transparent text-white transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${backgroundClass}`}
                   >
                     <Icon className="h-5 w-5" />
                   </a>
@@ -328,14 +332,14 @@ export function Footer() {
               Our Social Links
             </h4>
             <div className="flex flex-wrap justify-center gap-2.5">
-              {socialLinks.map(({ label, href, Icon }) => (
+              {socialLinks.map(({ label, href, Icon, backgroundClass }) => (
                 <a
                   key={label}
                   href={href}
                   target="_blank"
                   rel="noreferrer"
                   aria-label={label}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-foreground text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-white"
+                  className={`flex h-9 w-9 items-center justify-center rounded-full border border-transparent text-white transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${backgroundClass}`}
                 >
                   <Icon className="h-4 w-4" />
                 </a>
@@ -419,14 +423,14 @@ export function Footer() {
               Social Links
             </h4>
             <div className="flex flex-wrap justify-center gap-2">
-              {socialLinks.map(({ label, href, Icon }) => (
+              {socialLinks.map(({ label, href, Icon, backgroundClass }) => (
                 <a
                   key={label}
                   href={href}
                   target="_blank"
                   rel="noreferrer"
                   aria-label={label}
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-foreground text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-white"
+                  className={`flex h-7 w-7 items-center justify-center rounded-full border border-transparent text-white transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${backgroundClass}`}
                 >
                   <Icon className="h-3.5 w-3.5" />
                 </a>
