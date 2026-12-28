@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, ImageOff } from "lucide-react";
-import { useGalleryImagesState } from "@/lib/admin-store";
+import { PublicContentError } from "@/components/PublicContentError";
+import { useGalleryImagesState } from "@/lib/public-content";
 
 const slideDuration = 60000;
 
@@ -11,7 +12,7 @@ function galleryAssetPath(path: string) {
 }
 
 export function Gallery() {
-  const { images } = useGalleryImagesState(true);
+  const { images, isLoading, error, retry } = useGalleryImagesState();
   const slides = useMemo(
     () => images.filter((image) => image.isPublished && image.imageUrl),
     [images],
@@ -63,6 +64,17 @@ export function Gallery() {
     return () => window.clearInterval(timer);
   }, [slides.length]);
 
+  if (isLoading) {
+    return (
+      <section
+        id="gallery"
+        className="relative flex min-h-screen items-center justify-center bg-black px-4 text-center text-white"
+      >
+        <p role="status" className="text-sm text-white/75">Loading published gallery images…</p>
+      </section>
+    );
+  }
+
   if (!activeSlide) {
     return (
       <section
@@ -70,6 +82,12 @@ export function Gallery() {
         className="relative flex min-h-screen items-center justify-center bg-black px-4 text-center text-white"
       >
         <div>
+          {error ? (
+            <PublicContentError error={error} retry={retry} />
+          ) : isLoading ? (
+            <p role="status" className="text-sm text-white/75">Loading published gallery images…</p>
+          ) : (
+            <>
           <ImageOff className="mx-auto h-12 w-12 text-primary" aria-hidden="true" />
           <h3 className="mt-4 font-display text-4xl font-bold uppercase tracking-normal">
             No images uploaded yet
@@ -77,6 +95,8 @@ export function Gallery() {
           <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-white/70">
             Published gallery images will appear here once they are available.
           </p>
+            </>
+          )}
         </div>
       </section>
     );
@@ -87,6 +107,11 @@ export function Gallery() {
       id="gallery"
       className="relative flex min-h-screen items-stretch overflow-hidden bg-black py-0"
     >
+      {error && (
+        <div className="absolute inset-x-4 top-24 z-40 mx-auto max-w-3xl">
+          <PublicContentError error={error} retry={retry} />
+        </div>
+      )}
       <AnimatePresence custom={direction} mode="wait">
         <motion.img
           key={activeSlide.id}

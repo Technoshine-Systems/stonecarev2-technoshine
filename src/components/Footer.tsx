@@ -30,13 +30,6 @@ const services = [
   },
 ];
 
-const serviceChips = [
-  { label: "Marble", href: "/services/marble-polishing" },
-  { label: "Granite", href: "/services/granite-care" },
-  { label: "Terrazzo", href: "/services/terrazzo-polishing" },
-  { label: "Tiles", href: "/services/tiles" },
-];
-
 const quickLinks = [
   { label: "Home", href: "/" },
   { label: "Services", href: "/services" },
@@ -56,16 +49,20 @@ const socialLinks = [
     label: "Technoshine Facebook",
     href: "https://www.facebook.com/profile.php?id=61568188433022",
     Icon: Facebook,
+    backgroundClass: "bg-[#1877F2]",
   },
   {
     label: "Technoshine Instagram",
     href: "https://www.instagram.com/technoshine_ph/",
     Icon: Instagram,
+    backgroundClass:
+      "bg-[linear-gradient(45deg,#feda75_0%,#fa7e1e_25%,#d62976_50%,#962fbf_75%,#4f5bd5_100%)]",
   },
   {
     label: "Technoshine TikTok",
     href: "https://www.tiktok.com/@technoshine.ph",
     Icon: FaTiktok,
+    backgroundClass: "bg-black",
   },
 ];
 
@@ -80,37 +77,7 @@ export function Footer() {
       <div className="site-footer-content relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* DESKTOP VIEW */}
         <div className="hidden md:block">
-          <div
-            className="grid items-end gap-8 border-b border-foreground/10 pb-10 lg:grid-cols-[1.1fr_0.9fr]"
-            data-aos="fade-up"
-          >
-            <div>
-              <p className="mb-4 font-mono text-xs uppercase tracking-[0.24em] text-primary">
-                Technoshine Stone Care
-              </p>
-              <h3 className="max-w-3xl text-3xl leading-tight text-foreground lg:text-5xl">
-              Preserve premium spaces with professional Technoshine stone care.
-              </h3>
-            </div>
-            <div className="lg:text-right">
-              <p className="ml-auto max-w-xl text-base leading-relaxed text-foreground/75">
-                Tile, marble, granite, and terrazzo cleaning and restoration for hotels, commercial properties, and homes.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3 lg:justify-end">
-                {serviceChips.map((chip) => (
-                  <Link
-                    key={chip.label}
-                    href={chip.href}
-                    className="border border-foreground/15 px-4 py-2 font-display text-xs uppercase tracking-wider text-foreground transition-colors hover:border-primary hover:text-primary"
-                  >
-                    {chip.label}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="site-footer-columns mt-12 grid gap-8 border-b border-foreground/10 pb-10 lg:grid-cols-[1.25fr_1.15fr_0.75fr_0.7fr_0.9fr]">
+          <div className="site-footer-columns grid gap-8 border-b border-foreground/10 pb-10 lg:grid-cols-[1.25fr_1.15fr_0.75fr_0.7fr_0.9fr]">
             <div data-aos="fade-up" data-aos-delay="80">
               <Link href="/" className="mb-4 inline-flex items-center">
                 <img
@@ -210,12 +177,6 @@ export function Footer() {
               >
                 Organization
               </Link>
-              <Link
-                href="/help"
-                className="inline-flex w-full items-center justify-center border border-foreground/20 px-6 py-2.5 font-display text-sm font-bold uppercase tracking-wider text-foreground transition-colors hover:border-primary hover:text-primary"
-              >
-                Help Center
-              </Link>
             </div>
           </div>
 
@@ -242,14 +203,14 @@ export function Footer() {
                 Social Links
               </p>
               <div className="flex justify-end gap-3">
-                {socialLinks.map(({ label, href, Icon }) => (
+                {socialLinks.map(({ label, href, Icon, backgroundClass }) => (
                   <a
                     key={label}
                     href={href}
                     target="_blank"
                     rel="noreferrer"
                     aria-label={label}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-foreground text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-white"
+                    className={`flex h-10 w-10 items-center justify-center rounded-full border border-transparent text-white transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${backgroundClass}`}
                   >
                     <Icon className="h-5 w-5" />
                   </a>
@@ -328,14 +289,14 @@ export function Footer() {
               Our Social Links
             </h4>
             <div className="flex flex-wrap justify-center gap-2.5">
-              {socialLinks.map(({ label, href, Icon }) => (
+              {socialLinks.map(({ label, href, Icon, backgroundClass }) => (
                 <a
                   key={label}
                   href={href}
                   target="_blank"
                   rel="noreferrer"
                   aria-label={label}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-foreground text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-white"
+                  className={`flex h-9 w-9 items-center justify-center rounded-full border border-transparent text-white transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${backgroundClass}`}
                 >
                   <Icon className="h-4 w-4" />
                 </a>
@@ -419,14 +380,14 @@ export function Footer() {
               Social Links
             </h4>
             <div className="flex flex-wrap justify-center gap-2">
-              {socialLinks.map(({ label, href, Icon }) => (
+              {socialLinks.map(({ label, href, Icon, backgroundClass }) => (
                 <a
                   key={label}
                   href={href}
                   target="_blank"
                   rel="noreferrer"
                   aria-label={label}
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-foreground text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-white"
+                  className={`flex h-7 w-7 items-center justify-center rounded-full border border-transparent text-white transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${backgroundClass}`}
                 >
                   <Icon className="h-3.5 w-3.5" />
                 </a>

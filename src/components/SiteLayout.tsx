@@ -1,5 +1,4 @@
 import { type ReactNode } from "react";
-import { BackToTop } from "@/components/BackToTop";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 
@@ -13,7 +12,6 @@ export function SiteLayout({ children }: SiteLayoutProps) {
       <Navbar />
       <main className="home-flow flex-grow">{children}</main>
       <Footer />
-      <BackToTop />
     </div>
   );
 }

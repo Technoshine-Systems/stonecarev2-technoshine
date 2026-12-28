@@ -21,11 +21,11 @@ export default defineConfig({
     emptyOutDir: true,
   },
   server: {
-    port: 5173,
+    port: 5174,
     host: "0.0.0.0",
   },
   preview: {
-    port: 5173,
+    port: 5174,
     host: "0.0.0.0",
   },
 });
